@@ -1,0 +1,260 @@
+@model EditDoctorViewModel
+
+@{
+    ViewData["Title"] = "Chỉnh Sửa Hồ Sơ Bác Sĩ";
+    Layout = "_Layout";
+
+    var specialties = new[] {
+        "Tim Mạch", "Thần Kinh", "Nội Tiết", "Tiêu Hóa", "Nhi Khoa",
+        "Da Liễu", "Hô Hấp", "Cơ Xương Khớp", "Mắt", "Tai Mũi Họng",
+        "Phụ Sản", "Tâm Thần", "Tiết Niệu", "Ung Bướu",
+        "Tiêu Hóa - Gan Mật", "Nội Tổng Quát", "Ngoại Tổng Quát",
+        "Răng Hàm Mặt", "Phục Hồi Chức Năng", "Dinh Dưỡng"
+    };
+}
+
+@section Styles {
+<style>
+    body { background: #f0f4ff; }
+    .page-header {
+        background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+        padding: 32px 0 60px;
+    }
+    .page-header h1 { color: white; font-weight: 700; font-size: 1.7rem; margin: 0; }
+    .page-header p  { color: rgba(255,255,255,0.65); margin: 5px 0 0; }
+
+    .form-card {
+        background: white; border-radius: 20px;
+        box-shadow: 0 4px 30px rgba(0,0,0,0.07);
+        margin-top: -40px; position: relative; z-index: 10;
+        overflow: hidden;
+    }
+    .section-title {
+        font-size: 0.78rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.08em;
+        color: #0d6efd; margin-bottom: 18px;
+        padding-bottom: 8px; border-bottom: 2px solid #e8f0fe;
+    }
+    .form-label { font-weight: 600; font-size: 0.85rem; color: #444; margin-bottom: 5px; }
+    .form-control, .form-select {
+        border-radius: 12px; border: 1.5px solid #e8eaf0;
+        padding: 10px 14px; font-size: 0.9rem;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 3px rgba(13,110,253,0.1);
+    }
+    .btn-submit {
+        background: linear-gradient(45deg, #0d6efd, #0dcaf0);
+        border: none; color: white; border-radius: 50px;
+        padding: 12px 36px; font-weight: 700; font-size: 1rem; transition: all 0.3s;
+    }
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(13,110,253,0.3);
+        color: white;
+    }
+</style>
+}
+
+<section class="page-header">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-2">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item">
+                    <a href="/Admin/Dashboard" style="color:rgba(255,255,255,0.6);">Admin</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="@Url.Action("Index","AdminDoctor")" style="color:rgba(255,255,255,0.6);">Quản lý bác sĩ</a>
+                </li>
+                <li class="breadcrumb-item active" style="color:rgba(255,255,255,0.85);">Chỉnh sửa</li>
+            </ol>
+        </nav>
+        <h1><i class="fa-solid fa-user-pen me-2"></i>Chỉnh Sửa Hồ Sơ Bác Sĩ</h1>
+        <p>Cập nhật thông tin hồ sơ và trạng thái của bác sĩ</p>
+    </div>
+</section>
+
+<div class="container pb-5">
+    <div class="form-card p-4 p-lg-5">
+        <form asp-controller="AdminDoctor" asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 small mb-4"></div>
+
+            <!-- 1. Thông tin cá nhân -->
+            <div class="section-title">
+                <i class="fa-solid fa-user me-2"></i>Thông tin cá nhân
+            </div>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label asp-for="FullName" class="form-label">Họ và tên <span class="text-danger">*</span></label>
+                    <input asp-for="FullName" class="form-control" />
+                    <span asp-validation-for="FullName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="PhoneNumber" class="form-label">Số điện thoại</label>
+                    <input asp-for="PhoneNumber" class="form-control" placeholder="0909xxxxxx" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Address" class="form-label">Địa chỉ</label>
+                    <input asp-for="Address" class="form-control" />
+                </div>
+            </div>
+
+            <!-- 2. Thông tin chuyên môn -->
+            <div class="section-title">
+                <i class="fa-solid fa-stethoscope me-2"></i>Thông tin chuyên môn
+            </div>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label asp-for="Specialization" class="form-label">Chuyên khoa <span class="text-danger">*</span></label>
+                    <select asp-for="Specialization" class="form-select">
+                        <option value="">-- Chọn chuyên khoa --</option>
+                        @foreach (var sp in specialties)
+                        {
+                            if (sp == Model.Specialization)
+                            {
+                                <option value="@sp" selected>@sp</option>
+                            }
+                            else
+                            {
+                                <option value="@sp">@sp</option>
+                            }
+                        }
+                        @if (!specialties.Contains(Model.Specialization) && !string.IsNullOrEmpty(Model.Specialization))
+                        {
+                            <option value="@Model.Specialization" selected>@Model.Specialization</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Specialization" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="LicenseNumber" class="form-label">Số giấy phép hành nghề <span class="text-danger">*</span></label>
+                    <input asp-for="LicenseNumber" class="form-control" />
+                    <span asp-validation-for="LicenseNumber" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="YearsOfExperience" class="form-label">Số năm kinh nghiệm</label>
+                    <input asp-for="YearsOfExperience" type="number" min="0" max="80" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ConsultationFee" class="form-label">Phí khám (VNĐ)</label>
+                    <input asp-for="ConsultationFee" type="number" min="0" step="10000" class="form-control" />
+                </div>
+                <div class="col-12">
+                    <label asp-for="Education" class="form-label">Học vấn / Bằng cấp</label>
+                    <input asp-for="Education" class="form-control" />
+                </div>
+                <div class="col-12">
+                    <label asp-for="Biography" class="form-label">Tiểu sử / Giới thiệu</label>
+                    <textarea asp-for="Biography" class="form-control" rows="4"></textarea>
+                </div>
+                <div class="col-12">
+                    <label asp-for="TreatedDiseases" class="form-label">Bệnh lý / Triệu chứng điều trị</label>
+                    <input asp-for="TreatedDiseases" class="form-control" placeholder="Ví dụ: Đau dạ dày, viêm đại tràng, trào ngược thực quản (cách nhau bằng dấu phẩy)" />
+                    <span asp-validation-for="TreatedDiseases" class="text-danger small"></span>
+                </div>
+                <!-- Avatar URL -->
+                <div class="col-12">
+                    <label asp-for="AvatarUrl" class="form-label">
+                        <i class="fa-solid fa-image me-1 text-primary"></i>URL ảnh đại diện bác sĩ
+                    </label>
+                    <div class="d-flex gap-3 align-items-start">
+                        <div class="flex-grow-1">
+                            <input asp-for="AvatarUrl" id="avatarUrlInput" class="form-control"
+                                   placeholder="https://example.com/avatar.jpg"
+                                   oninput="previewAvatar(this.value)" />
+                            <div class="text-muted small mt-1">
+                                <i class="fa-solid fa-circle-info me-1"></i>
+                                Dán URL ảnh từ internet (Google Photos, Unsplash, Imgur...). Ảnh sẽ hiển thị trong trang Đội ngũ bác sĩ và trang chủ.
+                            </div>
+                        </div>
+                        <div id="avatarPreviewWrap" style="width:80px; flex-shrink:0;">
+                            @if (!string.IsNullOrEmpty(Model.AvatarUrl))
+                            {
+                                <img id="avatarPreview" src="@Model.AvatarUrl" alt="Avatar"
+                                     style="width:80px; height:80px; border-radius:50%; object-fit:cover; border:3px solid #e8f0fe;"
+                                     onerror="this.style.display='none'; document.getElementById('avatarPlaceholder').style.display='flex';" />
+                            }
+                            else
+                            {
+                                <img id="avatarPreview" src="" alt=""
+                                     style="width:80px; height:80px; border-radius:50%; object-fit:cover; border:3px solid #e8f0fe; display:none;" />
+                            }
+                            <div id="avatarPlaceholder" style="width:80px; height:80px; border-radius:50%; background:#e8f0fe; display:@(string.IsNullOrEmpty(Model.AvatarUrl) ? "flex" : "none"); align-items:center; justify-content:center; color:#0d6efd; font-size:1.5rem;">
+                                <i class="fa-solid fa-user-doctor"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Trạng thái -->
+            <div class="section-title">
+                <i class="fa-solid fa-toggle-on me-2"></i>Trạng thái hồ sơ
+            </div>
+            <div class="row g-3 mb-5">
+                <div class="col-md-6">
+                    <div class="p-3 rounded-3" style="background:#f0fff4;border:1.5px solid #6ee7b7;">
+                        <div class="form-check form-switch">
+                            <input asp-for="IsVerified" class="form-check-input" type="checkbox" role="switch" />
+                            <label asp-for="IsVerified" class="form-check-label fw-semibold text-success">
+                                Đã duyệt hồ sơ
+                            </label>
+                        </div>
+                        <div class="text-muted small mt-1 ms-4 ps-2">
+                            Bác sĩ xuất hiện trong kết quả tìm kiếm khi được duyệt
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 rounded-3" style="background:#f8f9ff;border:1.5px solid #e8eaf0;">
+                        <div class="form-check form-switch">
+                            <input asp-for="IsActive" class="form-check-input" type="checkbox" role="switch" />
+                            <label asp-for="IsActive" class="form-check-label fw-semibold">
+                                Tài khoản đang hoạt động
+                            </label>
+                        </div>
+                        <div class="text-muted small mt-1 ms-4 ps-2">
+                            Vô hiệu hóa để tạm dừng bác sĩ này
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit -->
+            <div class="d-flex gap-3">
+                <button type="submit" class="btn btn-submit">
+                    <i class="fa-solid fa-floppy-disk me-2"></i>Lưu Thay Đổi
+                </button>
+                <a href="@Url.Action("Index","AdminDoctor")" class="btn btn-outline-secondary rounded-pill px-4">
+                    Hủy
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+    function previewAvatar(url) {
+        const img = document.getElementById('avatarPreview');
+        const placeholder = document.getElementById('avatarPlaceholder');
+        if (url && url.startsWith('http')) {
+            img.src = url;
+            img.style.display = 'block';
+            placeholder.style.display = 'none';
+            img.onerror = function() {
+                img.style.display = 'none';
+                placeholder.style.display = 'flex';
+            };
+        } else {
+            img.style.display = 'none';
+            placeholder.style.display = 'flex';
+        }
+    }
+    </script>
+}

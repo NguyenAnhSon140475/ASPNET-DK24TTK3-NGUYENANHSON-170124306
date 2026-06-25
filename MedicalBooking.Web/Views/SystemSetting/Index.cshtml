@@ -1,0 +1,396 @@
+@model IEnumerable<MedicalBooking.Web.ViewModels.SystemSettingViewModel>
+
+@{
+    ViewData["Title"] = "Cài đặt hệ thống";
+}
+
+@section Styles {
+    <style>
+        .page-header {
+            background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%);
+            color: white;
+            padding: 32px 0 28px;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 20px rgba(13,110,253,0.2);
+        }
+        .page-header h1 { font-weight: 700; font-size: 1.8rem; margin: 0; }
+        .page-header p { opacity: 0.85; margin: 6px 0 0; }
+        .settings-card {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+            border: none;
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+        .settings-card .card-header {
+            background: #fff;
+            border-bottom: 1px solid #f0f0f0;
+            padding: 20px 28px;
+        }
+        .settings-alert {
+            background: linear-gradient(135deg, #fff8e1, #fffde7);
+            border: 1.5px solid #ffe082;
+            border-radius: 12px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+        .settings-alert i { color: #f59e0b; font-size: 1.3rem; margin-top: 2px; }
+        .settings-alert .alert-text strong { color: #92400e; display: block; margin-bottom: 2px; }
+        .settings-alert .alert-text span { color: #a16207; font-size: 0.9rem; }
+        .table thead th {
+            background: #f8f9ff;
+            color: #5a6478;
+            font-weight: 600;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid #e8eaf0;
+            padding: 14px 20px;
+            white-space: nowrap;
+        }
+        .table tbody td {
+            vertical-align: middle;
+            padding: 14px 20px;
+            border-color: #f5f5f5;
+        }
+        .table tbody tr { transition: background 0.15s; }
+        .table tbody tr:hover { background: #f8fbff; }
+        .key-cell {
+            font-family: 'SFMono-Regular', Consolas, monospace;
+            font-size: 0.85rem;
+            color: #0a58ca;
+            background: #f0f4ff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+        .desc-cell { font-size: 0.85rem; color: #888; max-width: 200px; }
+        .value-input {
+            border-radius: 8px;
+            border: 1.5px solid #e5e7eb;
+            padding: 8px 12px;
+            font-size: 0.9rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            width: 100%;
+            min-width: 200px;
+        }
+        .value-input:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 3px rgba(13,110,253,0.12);
+            outline: none;
+        }
+        .value-input.is-changed {
+            border-color: #f59e0b;
+            background: #fffdf0;
+        }
+        .btn-save-row {
+            border-radius: 8px;
+            padding: 7px 16px;
+            font-size: 0.83rem;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        .btn-save-row:hover { transform: translateY(-1px); }
+        .btn-edit-row {
+            border-radius: 8px;
+            padding: 7px 14px;
+            font-size: 0.83rem;
+            transition: all 0.2s;
+        }
+        .save-success-badge {
+            display: none;
+            font-size: 0.78rem;
+            color: #16a34a;
+            font-weight: 600;
+        }
+        .save-success-badge.show { display: inline-flex; align-items: center; gap: 4px; }
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .stats-item {
+            background: #f8f9ff;
+            border-radius: 10px;
+            padding: 12px 20px;
+            text-align: center;
+            min-width: 100px;
+        }
+        .stats-item .num { font-size: 1.5rem; font-weight: 700; color: #0d6efd; }
+        .stats-item .lbl { font-size: 0.78rem; color: #888; }
+    </style>
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container-fluid px-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="bg-white bg-opacity-25 rounded-3 p-3">
+                <i class="fa-solid fa-gear fa-lg text-white"></i>
+            </div>
+            <div>
+                <h1>Cài đặt hệ thống</h1>
+                <p>Quản lý các thông số cấu hình của website</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid px-4 pb-5">
+    @Html.AntiForgeryToken()
+    <!-- Alert -->
+    <div class="settings-alert">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <div class="alert-text">
+            <strong>Lưu ý quan trọng</strong>
+            <span>Thay đổi thông tin sẽ hiển thị ngay lập tức trên website. Vui lòng kiểm tra kỹ trước khi lưu.</span>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3 mb-4" role="alert">
+            <i class="fa-solid fa-circle-check me-2"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Stats -->
+    <div class="stats-bar mb-4">
+        <div class="stats-item">
+            <div class="num">@(Model?.Count() ?? 0)</div>
+            <div class="lbl">Tổng cài đặt</div>
+        </div>
+    </div>
+
+    <!-- Settings Table -->
+    <div class="settings-card">
+        <div class="card-header d-flex align-items-center justify-content-between">
+            <h6 class="mb-0 fw-bold">
+                <i class="fa-solid fa-sliders me-2 text-primary"></i>
+                Danh sách cài đặt
+            </h6>
+            <input type="text" id="settingSearch" class="form-control" style="width:220px; border-radius:8px; border:1.5px solid #e5e7eb; padding:7px 14px; font-size:0.88rem;"
+                   placeholder="Tìm kiếm...">
+        </div>
+        <div class="table-responsive">
+            <table class="table mb-0" id="settingsTable">
+                <thead>
+                    <tr>
+                        <th style="width:30px;">#</th>
+                        <th style="width:220px;">Khóa (Key)</th>
+                        <th>Mô tả</th>
+                        <th>Giá trị</th>
+                        <th class="text-center" style="width:160px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        int i = 1;
+                        foreach (var setting in Model)
+                        {
+                            <tr data-key="@setting.Key.ToLower()">
+                                <td class="text-muted">@(i++)</td>
+                                <td>
+                                    <span class="key-cell">@setting.Key</span>
+                                </td>
+                                <td>
+                                    <span class="desc-cell" title="@setting.Description">
+                                        @(setting.Description ?? "—")
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (setting.Key.Contains("Image", StringComparison.OrdinalIgnoreCase) || setting.Key.Contains("Img", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <div class="d-flex flex-column gap-2 w-100">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <input type="text"
+                                                       class="value-input"
+                                                       id="val_@setting.Id"
+                                                       data-original="@setting.Value"
+                                                       value="@setting.Value"
+                                                       oninput="onValueChange(this)"
+                                                       placeholder="Đường dẫn ảnh...">
+                                                <button class="btn btn-outline-primary" style="border-radius: 8px; padding: 8px 12px;" onclick="triggerUpload(@setting.Id)" title="Tải ảnh từ máy tính">
+                                                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                                                </button>
+                                                <input type="file" id="file_@setting.Id" class="d-none" accept="image/*" onchange="uploadImage(@setting.Id, this)">
+                                            </div>
+                                            <div id="preview_container_@setting.Id" class="mt-1" style="@(string.IsNullOrEmpty(setting.Value) ? "display:none;" : "")">
+                                                <img id="img_preview_@setting.Id" src="@setting.Value" alt="Preview" style="max-height: 60px; max-width: 120px; border-radius: 6px; border: 1px solid #ddd; object-fit: cover;" />
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <input type="text"
+                                               class="value-input"
+                                               id="val_@setting.Id"
+                                               data-original="@setting.Value"
+                                               value="@setting.Value"
+                                               oninput="onValueChange(this)"
+                                               placeholder="Nhập giá trị...">
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-flex align-items-center justify-content-center gap-2">
+                                        <button class="btn btn-primary btn-save-row"
+                                                onclick="saveInline(@setting.Id, this)"
+                                                title="Lưu">
+                                            <i class="fa-solid fa-floppy-disk me-1"></i>Lưu
+                                        </button>
+                                        <a asp-action="Edit" asp-route-id="@setting.Id"
+                                           class="btn btn-outline-secondary btn-edit-row"
+                                           title="Chi tiết">
+                                            <i class="fa-solid fa-pen"></i>
+                                        </a>
+                                    </div>
+                                    <span class="save-success-badge" id="badge_@setting.Id">
+                                        <i class="fa-solid fa-check-circle"></i> Đã lưu
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <i class="fa-solid fa-gear fa-2x mb-3 d-block opacity-25"></i>
+                                Chưa có cài đặt nào được cấu hình.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Search
+        document.getElementById('settingSearch').addEventListener('input', function() {
+            const q = this.value.toLowerCase().trim();
+            document.querySelectorAll('#settingsTable tbody tr[data-key]').forEach(row => {
+                const key = row.getAttribute('data-key') || '';
+                row.style.display = key.includes(q) ? '' : 'none';
+            });
+        });
+
+        // Highlight changed value
+        function onValueChange(input) {
+            const original = input.getAttribute('data-original');
+            if (input.value !== original) {
+                input.classList.add('is-changed');
+            } else {
+                input.classList.remove('is-changed');
+            }
+        }
+
+        // Save inline
+        function saveInline(id, btn) {
+            const input = document.getElementById('val_' + id);
+            const value = input.value;
+            const badge = document.getElementById('badge_' + id);
+
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Đang lưu...';
+
+            fetch(`/SystemSetting/UpdateValue`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                },
+                body: JSON.stringify({ id, value })
+            }).then(async res => {
+                btn.disabled = false;
+                if (res.ok) {
+                    btn.innerHTML = originalText;
+                    input.setAttribute('data-original', value);
+                    input.classList.remove('is-changed');
+                    badge.classList.add('show');
+                    setTimeout(() => badge.classList.remove('show'), 3000);
+                    Swal.fire({
+                        toast: true, position: 'top-end', icon: 'success',
+                        title: 'Đã lưu cài đặt!',
+                        showConfirmButton: false, timer: 2000, timerProgressBar: true
+                    });
+                } else {
+                    btn.innerHTML = originalText;
+                    Swal.fire({ icon: 'error', title: 'Lỗi', text: 'Không thể lưu cài đặt. Vui lòng thử lại.' });
+                }
+            }).catch(() => {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+                Swal.fire({ icon: 'error', title: 'Lỗi mạng', text: 'Không thể kết nối máy chủ.' });
+            });
+        }
+
+        function triggerUpload(id) {
+            document.getElementById('file_' + id).click();
+        }
+
+        function uploadImage(id, input) {
+            if (!input.files || input.files.length === 0) return;
+
+            const file = input.files[0];
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const uploadBtn = input.previousElementSibling;
+            const originalBtnHtml = uploadBtn.innerHTML;
+            uploadBtn.disabled = true;
+            uploadBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+
+            fetch('/SystemSetting/UploadImage', {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                },
+                body: formData
+            })
+            .then(res => {
+                uploadBtn.disabled = false;
+                uploadBtn.innerHTML = originalBtnHtml;
+                if (!res.ok) throw new Error('Upload failed');
+                return res.json();
+            })
+            .then(data => {
+                if (data && data.url) {
+                    const inputVal = document.getElementById('val_' + id);
+                    inputVal.value = data.url;
+                    onValueChange(inputVal);
+
+                    // Update preview
+                    const previewImg = document.getElementById('img_preview_' + id);
+                    const previewContainer = document.getElementById('preview_container_' + id);
+                    if (previewImg && previewContainer) {
+                        previewImg.src = data.url;
+                        previewContainer.style.display = 'block';
+                    }
+
+                    Swal.fire({
+                        toast: true, position: 'top-end', icon: 'success',
+                        title: 'Tải ảnh lên thành công!',
+                        showConfirmButton: false, timer: 2000, timerProgressBar: true
+                    });
+                }
+            })
+            .catch(err => {
+                uploadBtn.disabled = false;
+                uploadBtn.innerHTML = originalBtnHtml;
+                Swal.fire({ icon: 'error', title: 'Lỗi', text: 'Không thể tải ảnh lên. Vui lòng thử lại.' });
+                console.error(err);
+            });
+        }
+    </script>
+}

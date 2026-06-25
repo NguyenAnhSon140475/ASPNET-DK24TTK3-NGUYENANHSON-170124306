@@ -1,0 +1,96 @@
+@model IEnumerable<MedicalBooking.Core.Entities.Appointment>
+
+@{
+    ViewData["Title"] = "Danh Sách Lịch Hẹn";
+    Layout = "_Layout";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Lịch Hẹn Khám Hôm Nay 📅</h2>
+            <p class="text-muted mb-0">Danh sách đầy đủ các ca khám bệnh cần tiếp nhận.</p>
+        </div>
+        <div>
+            <a href="/Doctor/Dashboard" class="btn btn-outline-secondary rounded-pill px-4"><i class="fa-solid fa-arrow-left me-2"></i>Quay lại Dashboard</a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 bg-white">
+        <div class="card-body p-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light text-muted">
+                        <tr>
+                            <th>Thời gian</th>
+                            <th>Bệnh nhân</th>
+                            <th>Triệu chứng khai báo</th>
+                            <th>Thanh toán</th>
+                            <th>Trạng thái</th>
+                            <th class="text-end">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var appt in Model)
+                            {
+                                <tr>
+                                    <td class="fw-bold text-primary">@(appt.TimeSlot?.SlotDateTime.ToString("HH:mm") ?? "N/A")</td>
+                                    <td>
+                                        <div class="fw-semibold">@(appt.Patient?.FullName ?? "N/A")</div>
+                                    </td>
+                                    <td>@appt.Symptoms</td>
+                                    <td>
+                                        @if (appt.Payment != null && appt.Payment.Status == MedicalBooking.Core.Enums.PaymentStatus.Paid)
+                                        {
+                                            <span class="badge bg-success bg-opacity-10 text-success">Đã thanh toán</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning bg-opacity-10 text-warning">Chưa thanh toán</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info bg-opacity-10 text-info">@appt.Status.ToString()</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <a href="/Doctor/Examine?id=@appt.Id" class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm">Khám ngay</a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <!-- Default mock rows if no database rows are created -->
+                            <tr>
+                                <td class="fw-bold text-primary">08:00 - 08:30</td>
+                                <td>
+                                    <div class="fw-semibold">Nguyễn Thị Thảo</div>
+                                </td>
+                                <td>Kiểm tra huyết áp định kỳ</td>
+                                <td><span class="badge bg-success bg-opacity-10 text-success">Đã thanh toán</span></td>
+                                <td><span class="badge bg-success bg-opacity-10 text-success">Hoàn thành</span></td>
+                                <td class="text-end">
+                                    <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" disabled>Chi tiết</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold text-primary">09:15 - 10:15</td>
+                                <td>
+                                    <div class="fw-bold text-dark">Nguyễn Văn Bệnh</div>
+                                </td>
+                                <td>Đau ngực, mệt mỏi khó thở</td>
+                                <td><span class="badge bg-warning bg-opacity-10 text-warning">Chưa thanh toán</span></td>
+                                <td><span class="badge bg-warning bg-opacity-10 text-warning">Đang chờ</span></td>
+                                <td class="text-end">
+                                    <a href="/Doctor/Examine?id=1" class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm">Khám ngay</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

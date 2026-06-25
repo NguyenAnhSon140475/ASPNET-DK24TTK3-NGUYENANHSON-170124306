@@ -1,0 +1,101 @@
+@using MedicalBooking.Web.ViewModels
+@model ContactFormViewModel
+@{
+    var settings = ViewBag.Settings as Dictionary<string, string> ?? new Dictionary<string, string>();
+    ViewData["Title"] = "Liên Hệ";
+}
+    ViewData["Title"] = "Liên Hệ";
+}
+
+<div class="container my-5">
+    <div class="text-center mb-5">
+        <h1 class="fw-bold text-primary">Liên Hệ Với Chúng Tôi</h1>
+        <p class="text-muted">Chúng tôi luôn sẵn sàng lắng nghe và hỗ trợ bạn 24/7</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Thông tin liên hệ -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h4 class="fw-bold mb-4">Thông Tin Kết Nối</h4>
+                    
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-3 me-3">
+                            <i class="bi bi-geo-alt fs-4"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Địa Chỉ</h6>
+                            <p class="text-muted mb-0">@(settings.ContainsKey("Contact_Address") ? settings["Contact_Address"] : "Đang cập nhật")</p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-3 me-3">
+                            <i class="bi bi-telephone fs-4"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Số Điện Thoại</h6>
+                            <p class="text-muted mb-0">@(settings.ContainsKey("Contact_Phone") ? settings["Contact_Phone"] : "Đang cập nhật")</p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-3 me-3">
+                            <i class="bi bi-envelope fs-4"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Email Hỗ Trợ</h6>
+                            <p class="text-muted mb-0">@(settings.ContainsKey("Contact_Email") ? settings["Contact_Email"] : "Đang cập nhật")</p>
+                        </div>
+                    </div>
+
+                    <hr />
+                    <h6 class="fw-bold mb-3">Mạng Xã Hội</h6>
+                    <div class="d-flex gap-2">
+                        <a href="@(settings.ContainsKey("Contact_Facebook") ? settings["Contact_Facebook"] : "#")" class="btn btn-outline-primary rounded-circle"><i class="bi bi-facebook"></i></a>
+                        <a href="@(settings.ContainsKey("Contact_Youtube") ? settings["Contact_Youtube"] : "#")" class="btn btn-outline-danger rounded-circle"><i class="bi bi-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form liên hệ -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h4 class="fw-bold mb-4">Gửi Lời Nhắn Cho Chúng Tôi</h4>
+                    
+                    @if(TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success">@TempData["Success"]</div>
+                    }
+
+                    <form asp-action="Send" method="post">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Họ và Tên</label>
+                                <input type="text" class="form-control" name="Name" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Số Điện Thoại</label>
+                                <input type="text" class="form-control" name="Phone" required />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" name="Email" required />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Nội dung tin nhắn</label>
+                                <textarea class="form-control" name="Message" rows="5" required></textarea>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Gửi Tin Nhắn <i class="bi bi-send ms-2"></i></button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

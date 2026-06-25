@@ -1,0 +1,425 @@
+@model MedicalBooking.Web.ViewModels.ArticleDetailViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+    var relatedArticles = ViewBag.RelatedArticles as IEnumerable<MedicalBooking.Core.Entities.Article>;
+    var catLabel = Model.Category switch {
+        "Blog" => "Blog",
+        "News" => "Tin tức",
+        "Service" => "Dịch vụ",
+        "DoctorTeam" => "Đội ngũ bác sĩ",
+        _ => Model.Category
+    };
+    var catClass = Model.Category switch {
+        "Blog" => "badge-blog",
+        "News" => "badge-news",
+        "Service" => "badge-service",
+        "DoctorTeam" => "badge-doctorteam",
+        _ => "badge-blog"
+    };
+}
+
+@section Styles {
+    <style>
+        /* Breadcrumb */
+        .breadcrumb-wrap {
+            background: white;
+            border-bottom: 1px solid #f0f0f0;
+            padding: 14px 0;
+        }
+        .breadcrumb { margin: 0; font-size: 0.88rem; }
+        .breadcrumb-item a { color: #0d6efd; text-decoration: none; }
+        .breadcrumb-item a:hover { text-decoration: underline; }
+        .breadcrumb-item.active { color: #6b7280; }
+
+        /* Article Layout */
+        .article-container {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 48px 16px;
+        }
+        .article-header { margin-bottom: 32px; }
+        .article-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+        .article-tag {
+            background: #f0f4ff;
+            color: #0d6efd;
+            border-radius: 50px;
+            padding: 4px 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .article-tag:hover { background: #0d6efd; color: white; }
+        .cat-badge-lg {
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 6px 16px;
+            border-radius: 50px;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+        .badge-blog { background: #0d6efd; color: white; }
+        .badge-news { background: #f59e0b; color: white; }
+        .badge-service { background: #10b981; color: white; }
+        .badge-doctorteam { background: #8b5cf6; color: white; }
+        .article-title {
+            font-size: 2.3rem;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.3;
+            margin: 16px 0 20px;
+        }
+        .article-meta-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 20px;
+            padding: 16px 20px;
+            background: #f8f9ff;
+            border-radius: 12px;
+            margin-bottom: 28px;
+            font-size: 0.88rem;
+            color: #6b7280;
+        }
+        .article-meta-bar i { color: #0d6efd; }
+        .author-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0d6efd, #0dcaf0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* Featured image */
+        .featured-img-wrap {
+            border-radius: 18px;
+            overflow: hidden;
+            margin-bottom: 36px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+        }
+        .featured-img-wrap img {
+            width: 100%;
+            max-height: 500px;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Content */
+        .article-content {
+            font-size: 1.05rem;
+            line-height: 1.85;
+            color: #374151;
+        }
+        .article-content h1, .article-content h2, .article-content h3 {
+            color: #0f172a;
+            font-weight: 700;
+            margin-top: 36px;
+            margin-bottom: 16px;
+        }
+        .article-content h2 { font-size: 1.5rem; }
+        .article-content h3 { font-size: 1.2rem; }
+        .article-content p { margin-bottom: 18px; }
+        .article-content img { max-width: 100%; border-radius: 12px; margin: 20px 0; }
+        .article-content blockquote {
+            border-left: 4px solid #0d6efd;
+            padding: 16px 24px;
+            background: #f0f7ff;
+            border-radius: 0 12px 12px 0;
+            margin: 24px 0;
+            font-style: italic;
+            color: #374151;
+        }
+        .article-content a { color: #0d6efd; }
+        .article-content ul, .article-content ol { padding-left: 24px; margin-bottom: 18px; }
+        .article-content li { margin-bottom: 8px; }
+
+        /* Divider */
+        .content-divider {
+            border: none;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #e5e7eb, transparent);
+            margin: 44px 0;
+        }
+
+        /* Tags section */
+        .tags-section {
+            background: #f8f9ff;
+            border-radius: 14px;
+            padding: 20px 24px;
+            margin-top: 36px;
+        }
+        .tags-section h6 { font-weight: 700; color: #374151; margin-bottom: 14px; }
+
+        /* Share buttons */
+        .share-section {
+            background: white;
+            border: 1.5px solid #e8f0fe;
+            border-radius: 14px;
+            padding: 20px 24px;
+            margin-top: 24px;
+        }
+        .share-section h6 { font-weight: 700; color: #374151; margin-bottom: 14px; }
+        .btn-share {
+            border-radius: 10px;
+            padding: 8px 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .btn-share:hover { transform: translateY(-2px); }
+        .btn-share-fb { background: #1877f2; color: white; border: none; }
+        .btn-share-tw { background: #1da1f2; color: white; border: none; }
+        .btn-share-link { background: #f3f4f6; color: #374151; border: none; }
+
+        /* Related Articles */
+        .related-section {
+            padding: 56px 0;
+            background: #f8f9ff;
+            margin-top: 56px;
+        }
+        .related-section h2 {
+            font-weight: 800;
+            font-size: 1.6rem;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+        .related-card {
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+            overflow: hidden;
+            transition: all 0.3s;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .related-card:hover { transform: translateY(-5px); box-shadow: 0 12px 32px rgba(13,110,253,0.12); }
+        .related-img {
+            height: 160px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #e8f0fe, #dbeafe);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .related-img img { width: 100%; height: 100%; object-fit: cover; }
+        .related-img-placeholder { font-size: 2.5rem; color: #93c5fd; }
+        .related-card-body { padding: 18px; flex: 1; display: flex; flex-direction: column; }
+        .related-card-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #0f172a;
+            margin-bottom: 10px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .related-card-title a { color: inherit; text-decoration: none; }
+        .related-card-title a:hover { color: #0d6efd; }
+        .related-meta { font-size: 0.8rem; color: #9ca3af; margin-top: auto; }
+
+        /* Back button */
+        .btn-back-blog {
+            background: linear-gradient(45deg, #0d6efd, #0dcaf0);
+            border: none;
+            color: white;
+            border-radius: 50px;
+            padding: 10px 28px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 14px rgba(13,110,253,0.3);
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-back-blog:hover { transform: translateX(-3px); box-shadow: 0 6px 20px rgba(13,110,253,0.4); color: white; }
+    </style>
+}
+
+<!-- Breadcrumb -->
+<div class="breadcrumb-wrap">
+    <div class="container">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a asp-controller="Home" asp-action="Index"><i class="fa-solid fa-house me-1"></i>Trang chủ</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a asp-controller="Blog" asp-action="Index">Tin tức & Sức khỏe</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
+        </ol>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="container">
+    <div class="article-container">
+        <!-- Article Header -->
+        <div class="article-header">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <a asp-controller="Blog" asp-action="Index" asp-route-category="@Model.Category"
+                   class="cat-badge-lg @catClass text-decoration-none">
+                    @catLabel
+                </a>
+            </div>
+            <h1 class="article-title">@Model.Title</h1>
+
+            <!-- Meta bar -->
+            <div class="article-meta-bar">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="author-avatar">
+                        <i class="fa-solid fa-user-doctor"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight:600; color:#374151; font-size:0.9rem;">Đội ngũ y tế</div>
+                        <div style="font-size:0.78rem; color:#9ca3af;">Tác giả</div>
+                    </div>
+                </div>
+                <span>
+                    <i class="fa-regular fa-calendar me-1"></i>
+                    @Model.CreatedAt.AddHours(7).ToString("dd/MM/yyyy")
+                </span>
+                <span>
+                    <i class="fa-regular fa-clock me-1"></i>
+                    5 phút đọc
+                </span>
+                <span>
+                    <i class="fa-regular fa-eye me-1"></i>
+                    1.2k lượt xem
+                </span>
+            </div>
+        </div>
+
+        <!-- Featured Image -->
+        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        {
+            <div class="featured-img-wrap">
+                <img src="@Model.ImageUrl" alt="@Model.Title">
+            </div>
+        }
+
+        <!-- Article Content -->
+        <div class="article-content">
+            @Html.Raw(Model.Content)
+        </div>
+
+        <hr class="content-divider">
+
+        <!-- Tags -->
+        <div class="tags-section">
+            <h6><i class="fa-solid fa-tags me-2 text-primary"></i>Thẻ bài viết</h6>
+            <div class="article-tags">
+                <a href="#" class="article-tag">sức khỏe</a>
+                <a href="#" class="article-tag">y tế</a>
+                <a href="#" class="article-tag">bác sĩ</a>
+                <a href="#" class="article-tag">khám bệnh</a>
+            </div>
+        </div>
+
+        <!-- Share -->
+        <div class="share-section">
+            <h6><i class="fa-solid fa-share-nodes me-2 text-primary"></i>Chia sẻ bài viết</h6>
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-share btn-share-fb" onclick="shareFacebook()">
+                    <i class="fa-brands fa-facebook-f"></i> Facebook
+                </button>
+                <button class="btn btn-share btn-share-tw" onclick="shareTwitter()">
+                    <i class="fa-brands fa-twitter"></i> Twitter
+                </button>
+                <button class="btn btn-share btn-share-link" onclick="copyLink()">
+                    <i class="fa-solid fa-link"></i> Sao chép link
+                </button>
+            </div>
+        </div>
+
+        <!-- Back button -->
+        <div class="mt-5 d-flex justify-content-center">
+            <a asp-controller="Blog" asp-action="Index" class="btn-back-blog">
+                <i class="fa-solid fa-arrow-left"></i>Quay lại danh sách bài viết
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Related Articles -->
+@if (relatedArticles != null && relatedArticles.Any())
+{
+    <section class="related-section">
+        <div class="container">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h2><i class="fa-solid fa-layer-group me-2 text-primary"></i>Bài viết liên quan</h2>
+                    <p class="text-muted mb-0">Cùng chủ đề trong danh mục <strong>@catLabel</strong></p>
+                </div>
+                <a asp-controller="Blog" asp-action="Index" asp-route-category="@Model.Category"
+                   class="btn btn-outline-primary rounded-pill px-4">
+                    Xem thêm <i class="fa-solid fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="row g-4">
+                @foreach (var related in relatedArticles.Take(3))
+                {
+                    <div class="col-md-4">
+                        <div class="related-card">
+                            <div class="related-img">
+                                @if (!string.IsNullOrEmpty(related.ImageUrl))
+                                {
+                                    <img src="@related.ImageUrl" alt="@related.Title" loading="lazy">
+                                }
+                                else
+                                {
+                                    <i class="fa-solid fa-newspaper related-img-placeholder"></i>
+                                }
+                            </div>
+                            <div class="related-card-body">
+                                <div class="related-card-title">
+                                    <a asp-controller="Blog" asp-action="Details" asp-route-slug="@related.Slug">
+                                        @related.Title
+                                    </a>
+                                </div>
+                                <div class="related-meta">
+                                    <i class="fa-regular fa-calendar me-1"></i>
+                                    @related.CreatedAt.AddHours(7).ToString("dd/MM/yyyy")
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@section Scripts {
+    <script>
+        function shareFacebook() {
+            window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`, '_blank', 'width=600,height=400');
+        }
+        function shareTwitter() {
+            window.open(`https://twitter.com/intent/tweet?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(document.title)}`, '_blank', 'width=600,height=400');
+        }
+        function copyLink() {
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                Swal.fire({
+                    toast: true, position: 'top-end', icon: 'success',
+                    title: 'Đã sao chép liên kết!',
+                    showConfirmButton: false, timer: 2000, timerProgressBar: true
+                });
+            });
+        }
+    </script>
+}

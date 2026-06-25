@@ -1,0 +1,398 @@
+@model IEnumerable<MedicalBooking.Web.ViewModels.ArticleListViewModel>
+
+@{
+    ViewData["Title"] = "Quản lý Bài viết";
+}
+
+@section Styles {
+    <style>
+        .page-header {
+            background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%);
+            color: white;
+            padding: 32px 0 28px;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 20px rgba(13,110,253,0.2);
+        }
+        .page-header h1 {
+            font-weight: 700;
+            font-size: 1.8rem;
+            margin: 0;
+        }
+        .page-header p {
+            opacity: 0.85;
+            margin: 6px 0 0;
+        }
+        .admin-card {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+            border: none;
+            overflow: hidden;
+        }
+        .admin-card .card-header {
+            background: #fff;
+            border-bottom: 1px solid #f0f0f0;
+            padding: 20px 24px;
+        }
+        .table-wrapper {
+            padding: 0 4px;
+        }
+        .table thead th {
+            background: #f8f9ff;
+            color: #5a6478;
+            font-weight: 600;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid #e8eaf0;
+            padding: 14px 16px;
+            white-space: nowrap;
+        }
+        .table tbody td {
+            vertical-align: middle;
+            padding: 14px 16px;
+            border-color: #f5f5f5;
+            font-size: 0.93rem;
+        }
+        .table tbody tr {
+            transition: background 0.15s;
+        }
+        .table tbody tr:hover {
+            background: #f8fbff;
+        }
+        .article-title-cell {
+            max-width: 280px;
+        }
+        .article-title-cell .title-text {
+            font-weight: 600;
+            color: #1a1a2e;
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .article-title-cell .slug-text {
+            font-size: 0.78rem;
+            color: #aaa;
+        }
+        .badge-category {
+            font-size: 0.75rem;
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-weight: 500;
+        }
+        .badge-blog { background: #e8f4ff; color: #0d6efd; }
+        .badge-news { background: #fff3e0; color: #e65100; }
+        .badge-service { background: #e8f5e9; color: #2e7d32; }
+        .badge-doctorteam { background: #f3e5f5; color: #6a1b9a; }
+        .toggle-switch .form-check-input {
+            width: 42px;
+            height: 22px;
+            cursor: pointer;
+        }
+        .btn-action {
+            border-radius: 8px;
+            padding: 5px 12px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .btn-action:hover {
+            transform: translateY(-1px);
+        }
+        .search-input {
+            border-radius: 10px;
+            border: 1.5px solid #e0e0e0;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+        }
+        .search-input:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 3px rgba(13,110,253,0.1);
+        }
+        .btn-create {
+            background: linear-gradient(45deg, #0d6efd, #0dcaf0);
+            border: none;
+            color: white;
+            border-radius: 10px;
+            padding: 9px 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 12px rgba(13,110,253,0.3);
+            transition: all 0.2s;
+        }
+        .btn-create:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(13,110,253,0.4);
+            color: white;
+        }
+        .empty-state {
+            padding: 60px 20px;
+            text-align: center;
+            color: #aab0c0;
+        }
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            display: block;
+        }
+        .row-number {
+            color: #bbb;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .date-cell {
+            white-space: nowrap;
+            color: #666;
+            font-size: 0.85rem;
+        }
+    </style>
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container-fluid px-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="bg-white bg-opacity-25 rounded-3 p-3">
+                <i class="fa-solid fa-newspaper fa-lg text-white"></i>
+            </div>
+            <div>
+                <h1>Quản lý Bài viết</h1>
+                <p>Tạo, chỉnh sửa và quản lý nội dung bài viết trên website</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid px-4">
+    @Html.AntiForgeryToken()
+    <!-- Alert success/error from TempData -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3 mb-4" role="alert">
+            <i class="fa-solid fa-circle-check me-2"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-3 mb-4" role="alert">
+            <i class="fa-solid fa-circle-xmark me-2"></i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="admin-card">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <h6 class="mb-0 fw-700" style="font-weight:600;">
+                    Danh sách bài viết
+                    <span class="badge bg-primary-subtle text-primary ms-2">@(Model?.Count() ?? 0) bài</span>
+                </h6>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <input type="text" id="searchInput" class="form-control search-input" placeholder="Tìm kiếm tiêu đề..." style="width:220px;">
+                <select id="categoryFilter" class="form-select search-input" style="width:170px;">
+                    <option value="">Tất cả danh mục</option>
+                    <option value="Blog">Blog</option>
+                    <option value="DoctorTeam">Đội ngũ bác sĩ</option>
+                    <option value="News">Tin tức</option>
+                    <option value="Service">Dịch vụ</option>
+                    <option value="Specialty">Chuyên khoa</option>
+                    <option value="AboutUs">Giới thiệu (About Us)</option>
+                </select>
+                <a asp-action="Create" class="btn btn-create">
+                    <i class="fa-solid fa-plus me-2"></i>Tạo bài viết mới
+                </a>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <div class="table-responsive">
+                <table class="table mb-0" id="articlesTable">
+                    <thead>
+                        <tr>
+                            <th style="width:50px;">#</th>
+                            <th>Bài viết</th>
+                            <th>Danh mục</th>
+                            <th>Tác giả</th>
+                            <th>Ngày tạo</th>
+                            <th class="text-center">Đã đăng</th>
+                            <th class="text-center" style="width:160px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            int i = 1;
+                            foreach (var article in Model)
+                            {
+                                <tr data-title="@article.Title.ToLower()" data-category="@article.Category">
+                                    <td><span class="row-number">@(i++)</span></td>
+                                    <td class="article-title-cell">
+                                        <span class="title-text" title="@article.Title">@article.Title</span>
+                                        <span class="slug-text">/@article.Slug</span>
+                                    </td>
+                                    <td>
+                                        @{
+                                            var catClass = article.Category switch {
+                                                "Blog" => "badge-blog",
+                                                "News" => "badge-news",
+                                                "Service" => "badge-service",
+                                                "DoctorTeam" => "badge-doctorteam",
+                                                "Specialty" => "badge-blog",
+                                                "AboutUs" => "badge-service",
+                                                _ => "badge-blog"
+                                            };
+                                            var catLabel = article.Category switch {
+                                                "Blog" => "Blog",
+                                                "News" => "Tin tức",
+                                                "Service" => "Dịch vụ",
+                                                "DoctorTeam" => "Đội ngũ bác sĩ",
+                                                "Specialty" => "Chuyên khoa",
+                                                "AboutUs" => "Giới thiệu",
+                                                _ => article.Category
+                                            };
+                                        }
+                                        <span class="badge badge-category @catClass">@catLabel</span>
+                                    </td>
+                                    <td>
+                                        <span class="text-muted">—</span>
+                                    </td>
+                                    <td class="date-cell">
+                                        <i class="fa-regular fa-calendar me-1 text-muted"></i>
+                                        @article.CreatedAt.AddHours(7).ToString("dd/MM/yyyy")
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="toggle-switch form-check form-switch d-flex justify-content-center">
+                                            <input class="form-check-input toggle-published"
+                                                   type="checkbox"
+                                                   role="switch"
+                                                   data-id="@article.Id"
+                                                   @(article.IsPublished ? "checked" : "")>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-flex gap-1 justify-content-center">
+                                            <a asp-action="Edit" asp-route-id="@article.Id"
+                                               class="btn btn-outline-primary btn-action"
+                                               title="Chỉnh sửa">
+                                                <i class="fa-solid fa-pen me-1"></i>Sửa
+                                            </a>
+                                            <button class="btn btn-outline-danger btn-action btn-delete"
+                                                    data-id="@article.Id"
+                                                    data-title="@article.Title"
+                                                    title="Xóa">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7">
+                                    <div class="empty-state">
+                                        <i class="fa-regular fa-newspaper"></i>
+                                        <p class="fw-500 mb-1">Chưa có bài viết nào</p>
+                                        <p class="small">Hãy tạo bài viết đầu tiên để bắt đầu.</p>
+                                        <a asp-action="Create" class="btn btn-create mt-2">
+                                            <i class="fa-solid fa-plus me-2"></i>Tạo bài viết mới
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Search & Filter
+        const searchInput = document.getElementById('searchInput');
+        const categoryFilter = document.getElementById('categoryFilter');
+
+        function filterTable() {
+            const searchVal = searchInput.value.toLowerCase().trim();
+            const catVal = categoryFilter.value;
+            document.querySelectorAll('#articlesTable tbody tr[data-title]').forEach(row => {
+                const title = row.getAttribute('data-title') || '';
+                const cat = row.getAttribute('data-category') || '';
+                const matchSearch = title.includes(searchVal);
+                const matchCat = catVal === '' || cat === catVal;
+                row.style.display = (matchSearch && matchCat) ? '' : 'none';
+            });
+        }
+
+        searchInput.addEventListener('input', filterTable);
+        categoryFilter.addEventListener('change', filterTable);
+
+        // Toggle Published
+        document.querySelectorAll('.toggle-published').forEach(toggle => {
+            toggle.addEventListener('change', function () {
+                const id = this.getAttribute('data-id');
+                const isPublished = this.checked;
+                fetch(`/Article/TogglePublish/${id}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                    },
+                    body: JSON.stringify({ isPublished })
+                }).then(res => {
+                    if (res.ok) {
+                        Swal.fire({
+                            toast: true, position: 'top-end', icon: 'success',
+                            title: isPublished ? 'Đã đăng bài viết' : 'Đã ẩn bài viết',
+                            showConfirmButton: false, timer: 2000, timerProgressBar: true
+                        });
+                    } else {
+                        this.checked = !isPublished;
+                        Swal.fire({ icon: 'error', title: 'Lỗi', text: 'Không thể cập nhật trạng thái.' });
+                    }
+                });
+            });
+        });
+
+        // Delete
+        document.querySelectorAll('.btn-delete').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const id = this.getAttribute('data-id');
+                const title = this.getAttribute('data-title');
+                Swal.fire({
+                    title: 'Xác nhận xóa?',
+                    html: `Bài viết <strong>"${title}"</strong> sẽ bị xóa vĩnh viễn.`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: '<i class="fa-solid fa-trash me-1"></i>Xóa',
+                    cancelButtonText: 'Hủy'
+                }).then(result => {
+                    if (result.isConfirmed) {
+                        const form = document.createElement('form');
+                        form.method = 'POST';
+                        form.action = `/Article/Delete/${id}`;
+                        const token = document.querySelector('input[name="__RequestVerificationToken"]');
+                        if (token) {
+                            const inp = document.createElement('input');
+                            inp.type = 'hidden';
+                            inp.name = '__RequestVerificationToken';
+                            inp.value = token.value;
+                            form.appendChild(inp);
+                        }
+                        document.body.appendChild(form);
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+}

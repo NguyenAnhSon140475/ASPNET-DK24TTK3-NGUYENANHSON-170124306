@@ -1,0 +1,243 @@
+@model MedicalBooking.Web.ViewModels.BookAppointmentViewModel
+@inject Microsoft.AspNetCore.Identity.UserManager<MedicalBooking.Core.Entities.ApplicationUser> UserManager
+
+@{
+    ViewData["Title"] = "Xác Nhận Đặt Lịch";
+    Layout = "_Layout";
+    var currentUser = await UserManager.GetUserAsync(User);
+}
+
+<div class="container py-5 mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-11">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="SearchDoctor">Tìm kiếm bác sĩ</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Đặt lịch khám</li>
+                </ol>
+            </nav>
+
+            <div class="row g-4">
+                <!-- Patient Form -->
+                <div class="col-lg-7">
+                    <div class="card border-0 shadow-sm rounded-4 h-100">
+                        <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
+                            <span class="badge bg-primary bg-opacity-10 text-primary mb-2 px-3 py-1.5 rounded-pill fw-semibold">Bước 1: Điền thông tin bệnh án</span>
+                            <h4 class="fw-bold text-dark mb-0">Thông Tin Đăng Ký Khám</h4>
+                            <p class="text-muted small mt-1">Vui lòng kiểm tra thông tin cá nhân và mô tả triệu chứng bệnh.</p>
+                        </div>
+                        <div class="card-body p-4">
+                            <form asp-controller="Appointment" asp-action="Book" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" asp-for="DoctorProfileId" />
+
+                                <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 small"></div>
+
+                                <!-- Personal Info (Read-only, synchronized from Account) -->
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-medium text-secondary small">Họ và tên bệnh nhân</label>
+                                        <input type="text" class="form-control form-control-lg bg-light border-0" value="@currentUser?.FullName" readonly />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-medium text-secondary small">Số điện thoại liên hệ</label>
+                                        <input type="text" class="form-control form-control-lg bg-light border-0" value="@currentUser?.PhoneNumber" readonly />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-medium text-secondary small">Ngày sinh</label>
+                                        <input type="text" class="form-control form-control-lg bg-light border-0" value="@currentUser?.DateOfBirth?.ToString("dd/MM/yyyy")" readonly />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-medium text-secondary small">Địa chỉ</label>
+                                        <input type="text" class="form-control form-control-lg bg-light border-0" value="@currentUser?.Address" readonly />
+                                    </div>
+                                </div>
+
+                                <hr class="my-4 text-muted opacity-25">
+
+                                <!-- Booking Info Selection -->
+                                <div class="mb-4">
+                                    <label asp-for="SlotId" class="form-label fw-semibold text-dark"><i class="fa-regular fa-clock text-primary me-1"></i> Chọn Khung Giờ Khám <span class="text-danger">*</span></label>
+                                    <select asp-for="SlotId" id="slotSelect" class="form-select form-select-lg border border-2 rounded-3" required>
+                                        <option value="">-- Click chọn ngày & giờ trống --</option>
+                                        @if (ViewBag.AvailableSlots != null)
+                                        {
+                                            foreach (var slot in (IEnumerable<MedicalBooking.Core.ViewModels.TimeSlotViewModel>)ViewBag.AvailableSlots)
+                                            {
+                                                <option value="@slot.Id" 
+                                                        data-date="@slot.SlotDateTime.ToString("dd/MM/yyyy")" 
+                                                        data-time="@slot.TimeDisplay"
+                                                        data-rawdate="@slot.SlotDateTime.ToString("yyyy-MM-dd")">
+                                                    @slot.SlotDateTime.ToString("dd/MM/yyyy") (Lúc @slot.TimeDisplay)
+                                                </option>
+                                            }
+                                        }
+                                    </select>
+                                    <span asp-validation-for="SlotId" class="text-danger small mt-1 d-block"></span>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label asp-for="ClinicId" class="form-label fw-semibold text-dark"><i class="fa-solid fa-hospital text-primary me-1"></i> Phòng khám <span class="text-danger">*</span></label>
+                                    <select asp-for="ClinicId" id="clinicSelect" class="form-select form-select-lg border border-2 rounded-3" required>
+                                        @if (ViewBag.Clinics != null)
+                                        {
+                                            foreach (var clinic in (IEnumerable<MedicalBooking.Core.ViewModels.ClinicViewModel>)ViewBag.Clinics)
+                                            {
+                                                <option value="@clinic.Id" data-name="@clinic.Name" data-address="@clinic.Address">
+                                                    @clinic.Name
+                                                </option>
+                                            }
+                                        }
+                                    </select>
+                                    <span asp-validation-for="ClinicId" class="text-danger small mt-1 d-block"></span>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label asp-for="Symptoms" class="form-label fw-semibold text-dark"><i class="fa-solid fa-notes-medical text-primary me-1"></i> Mô tả triệu chứng / Lý do khám <span class="text-danger">*</span></label>
+                                    <textarea asp-for="Symptoms" class="form-control border border-2 rounded-3" rows="4" placeholder="Ví dụ: Đau đầu kéo dài kèm chóng mặt, ho sốt nhẹ từ hôm qua..." required></textarea>
+                                    <span asp-validation-for="Symptoms" class="text-danger small mt-1 d-block"></span>
+                                </div>
+
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-6">
+                                        <label asp-for="InsuranceNumber" class="form-label fw-semibold text-dark">Số thẻ BHYT (Nếu có)</label>
+                                        <input asp-for="InsuranceNumber" class="form-control form-control-lg border border-2 rounded-3" placeholder="Ví dụ: DN401..." />
+                                        <span asp-validation-for="InsuranceNumber" class="text-danger small mt-1 d-block"></span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label asp-for="DiscountCode" class="form-label fw-semibold text-dark">Mã giảm giá (Nếu có)</label>
+                                        <input asp-for="DiscountCode" class="form-control form-control-lg border border-2 rounded-3" placeholder="Ví dụ: MEDISAVE10" />
+                                        <span asp-validation-for="DiscountCode" class="text-danger small mt-1 d-block"></span>
+                                    </div>
+                                </div>
+
+                                <div class="d-grid mt-4">
+                                    <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold shadow-sm py-3 transition-all hover-translate-y">
+                                        Xác nhận đặt lịch khám <i class="fa-solid fa-circle-check ms-1"></i>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Card -->
+                <div class="col-lg-5">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 bg-light bg-opacity-70 p-2 position-sticky" style="top: 100px;">
+                        <div class="card-body p-4 d-flex flex-column justify-content-between h-100">
+                            <div>
+                                <h5 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-file-medical text-primary me-2"></i>Tóm tắt Lịch Khám</h5>
+                                
+                                <!-- Doctor Details -->
+                                <div class="d-flex align-items-center mb-4 bg-white p-3 rounded-4 shadow-sm">
+                                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-3 me-3 d-flex align-items-center justify-content-center" style="width: 54px; height: 54px;">
+                                        <i class="fa-solid fa-user-doctor fs-4"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold mb-1 text-dark">@Model.DoctorName</h6>
+                                        <span class="badge bg-primary-subtle text-primary rounded-pill px-2.5 py-1 text-xs">@Model.Specialization</span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Schedule Details -->
+                                <ul class="list-group list-group-flush bg-transparent rounded-4">
+                                    <li class="list-group-item bg-transparent px-0 py-3 d-flex align-items-center border-bottom border-secondary border-opacity-10">
+                                        <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width:40px;height:40px; flex-shrink: 0;">
+                                            <i class="fa-regular fa-calendar"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-muted small mb-0">Ngày khám</p>
+                                            <p class="fw-bold mb-0 text-dark" id="summary-date">
+                                                @(Model.SlotId > 0 ? Model.SlotDateTime.ToString("dd/MM/yyyy") : "Chưa chọn khung giờ")
+                                            </p>
+                                        </div>
+                                    </li>
+                                    <li class="list-group-item bg-transparent px-0 py-3 d-flex align-items-center border-bottom border-secondary border-opacity-10">
+                                        <div class="bg-warning bg-opacity-10 text-warning rounded-circle d-flex align-items-center justify-content-center me-3" style="width:40px;height:40px; flex-shrink: 0;">
+                                            <i class="fa-regular fa-clock"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-muted small mb-0">Thời gian khám</p>
+                                            <p class="fw-bold mb-0 text-dark" id="summary-time">
+                                                @(Model.SlotId > 0 ? Model.SlotDateTime.ToString("HH:mm") : "Chưa chọn khung giờ")
+                                            </p>
+                                        </div>
+                                    </li>
+                                    <li class="list-group-item bg-transparent px-0 py-3 d-flex align-items-center border-bottom-0">
+                                        <div class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center me-3" style="width:40px;height:40px; flex-shrink: 0;">
+                                            <i class="fa-solid fa-location-dot"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-muted small mb-0">Địa điểm khám</p>
+                                            <p class="fw-bold mb-0 text-dark" id="summary-clinic">
+                                                @Model.ClinicName
+                                            </p>
+                                            <p class="text-muted small mb-0 mt-0.5" id="summary-clinic-address"></p>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <div>
+                                <hr class="my-4 text-muted opacity-25">
+                                
+                                <div class="d-flex justify-content-between align-items-center bg-white p-3 rounded-4 shadow-sm">
+                                    <div>
+                                        <span class="fw-medium text-secondary small d-block">Phí khám cơ bản</span>
+                                        <span class="text-muted small">(Chưa bao gồm BHYT / Mã giảm giá)</span>
+                                    </div>
+                                    <span class="fw-extrabold fs-4 text-success font-monospace">@Model.ConsultationFee.ToString("N0") ₫</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function() {
+            // Function to sync dropdown choice to side summary card
+            function updateSummary() {
+                var selectedOption = $('#slotSelect option:selected');
+                var date = selectedOption.attr('data-date');
+                var time = selectedOption.attr('data-time');
+                
+                if (date && time) {
+                    $('#summary-date').text(date);
+                    $('#summary-time').text(time);
+                } else {
+                    $('#summary-date').text('Chưa chọn khung giờ');
+                    $('#summary-time').text('Chưa chọn khung giờ');
+                }
+
+                var selectedClinic = $('#clinicSelect option:selected');
+                var clinicName = selectedClinic.attr('data-name');
+                var clinicAddress = selectedClinic.attr('data-address');
+                
+                if (clinicName) {
+                    $('#summary-clinic').text(clinicName);
+                    $('#summary-clinic-address').text(clinicAddress);
+                }
+            }
+
+            // Sync on load
+            var initialSlotId = '@Model.SlotId';
+            if (initialSlotId && initialSlotId !== '0') {
+                $('#slotSelect').val(initialSlotId);
+            }
+            updateSummary();
+
+            // Sync on change
+            $('#slotSelect, #clinicSelect').change(function() {
+                updateSummary();
+            });
+        });
+    </script>
+}

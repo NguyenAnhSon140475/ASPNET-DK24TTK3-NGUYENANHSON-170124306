@@ -1,0 +1,358 @@
+@{
+    ViewData["Title"] = "Tạo bài viết mới";
+    var isEdit = false;
+}
+
+@section Styles {
+    <style>
+        .page-header {
+            background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%);
+            color: white;
+            padding: 32px 0 28px;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 20px rgba(13,110,253,0.2);
+        }
+        .page-header h1 { font-weight: 700; font-size: 1.8rem; margin: 0; }
+        .page-header p { opacity: 0.85; margin: 6px 0 0; }
+        .form-card {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+            border: none;
+            padding: 32px;
+            margin-bottom: 24px;
+        }
+        .form-card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f4ff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .form-card-title i {
+            color: #0d6efd;
+            font-size: 1.1rem;
+        }
+        .form-label {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 1.5px solid #e5e7eb;
+            padding: 10px 14px;
+            font-size: 0.92rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 3px rgba(13,110,253,0.12);
+        }
+        .char-badge {
+            font-size: 0.75rem;
+            color: #aaa;
+            float: right;
+        }
+        .image-preview-wrap {
+            position: relative;
+            border: 2px dashed #d0d7de;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #f8f9ff;
+            min-height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        .image-preview-wrap:hover { border-color: #0d6efd; }
+        .image-preview-wrap img#previewImg {
+            max-height: 200px;
+            width: 100%;
+            object-fit: cover;
+            border-radius: 10px;
+            display: none;
+        }
+        .image-preview-wrap .upload-placeholder {
+            text-align: center;
+            color: #aaa;
+            padding: 20px;
+        }
+        .image-preview-wrap .upload-placeholder i { font-size: 2.5rem; display:block; margin-bottom: 8px; }
+        .publish-toggle-card {
+            background: linear-gradient(135deg, #f0f7ff, #e8f4fd);
+            border-radius: 14px;
+            border: 1.5px solid #cce0ff;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .publish-toggle-card .form-check-input {
+            width: 50px;
+            height: 26px;
+            cursor: pointer;
+        }
+        .btn-save-article {
+            background: linear-gradient(45deg, #0d6efd, #0dcaf0);
+            border: none;
+            color: white;
+            border-radius: 12px;
+            padding: 12px 32px;
+            font-weight: 700;
+            font-size: 1rem;
+            box-shadow: 0 4px 16px rgba(13,110,253,0.3);
+            transition: all 0.2s;
+        }
+        .btn-save-article:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(13,110,253,0.4);
+            color: white;
+        }
+        .btn-cancel {
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 600;
+        }
+        .tags-hint {
+            font-size: 0.78rem;
+            color: #9aa3b2;
+            margin-top: 4px;
+        }
+        .field-required::after { content: ' *'; color: #ef4444; }
+    </style>
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container-fluid px-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="bg-white bg-opacity-25 rounded-3 p-3">
+                <i class="fa-solid fa-file-pen fa-lg text-white"></i>
+            </div>
+            <div>
+                <h1>Tạo bài viết mới</h1>
+                <p>Thêm nội dung bài viết mới cho website</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid px-4 pb-5">
+    <form asp-action="Create" method="post" enctype="multipart/form-data" id="articleForm">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-4">
+            <!-- Left Column -->
+            <div class="col-lg-8">
+                <!-- Thông tin cơ bản -->
+                <div class="form-card">
+                    <div class="form-card-title">
+                        <i class="fa-solid fa-circle-info"></i>
+                        Thông tin cơ bản
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label field-required">Tiêu đề bài viết</label>
+                        <input type="text" name="Title" id="Title" class="form-control"
+                               placeholder="Nhập tiêu đề bài viết..." maxlength="250" required
+                               oninput="document.getElementById('titleCount').textContent = this.value.length">
+                        <small class="text-muted">
+                            <span id="titleCount">0</span>/250 ký tự
+                        </small>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Tóm tắt</label>
+                        <textarea name="Summary" id="Summary" class="form-control" rows="3"
+                                  placeholder="Tóm tắt ngắn gọn nội dung bài viết (hiển thị trên danh sách)..."
+                                  maxlength="500"
+                                  oninput="document.getElementById('summaryCount').textContent = this.value.length"></textarea>
+                        <small class="text-muted">
+                            <span id="summaryCount">0</span>/500 ký tự
+                        </small>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label field-required">Danh mục</label>
+                            <select name="Category" class="form-select" required>
+                                <option value="">-- Chọn danh mục --</option>
+                                <option value="Blog">Blog</option>
+                                <option value="DoctorTeam">Đội ngũ bác sĩ</option>
+                                <option value="News">Tin tức</option>
+                                <option value="Service">Dịch vụ</option>
+                                <option value="Specialty">Chuyên khoa</option>
+                                <option value="AboutUs">Giới thiệu (About Us)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Tác giả</label>
+                            <input type="text" name="Author" class="form-control"
+                                   placeholder="Tên tác giả...">
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <label class="form-label">Thẻ (Tags)</label>
+                        <input type="text" name="Tags" class="form-control"
+                               placeholder="sức khỏe, bác sĩ, khám bệnh">
+                        <div class="tags-hint"><i class="fa-solid fa-tag me-1"></i>Phân cách các thẻ bằng dấu phẩy</div>
+                    </div>
+                </div>
+
+                <!-- Nội dung -->
+                <div class="form-card">
+                    <div class="form-card-title">
+                        <i class="fa-solid fa-align-left"></i>
+                        Nội dung bài viết
+                    </div>
+                    <!-- Quill Editor Container -->
+                    <div id="quillEditor" style="min-height: 350px; font-size: 15px; font-family: Inter, Arial, sans-serif;"></div>
+                    <!-- Hidden textarea to store content for form submission -->
+                    <textarea name="Content" id="Content" class="d-none"></textarea>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="col-lg-4">
+                <!-- Trạng thái -->
+                <div class="form-card mb-4">
+                    <div class="form-card-title">
+                        <i class="fa-solid fa-toggle-on"></i>
+                        Trạng thái đăng
+                    </div>
+                    <div class="publish-toggle-card">
+                        <div>
+                            <div class="fw-600" style="font-weight:600;">Đăng bài viết</div>
+                            <div class="text-muted" style="font-size:0.85rem;">Hiển thị công khai trên website</div>
+                        </div>
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" name="IsPublished" id="IsPublished" value="true">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hình ảnh -->
+                <div class="form-card mb-4">
+                    <div class="form-card-title">
+                        <i class="fa-solid fa-image"></i>
+                        Ảnh bìa bài viết
+                    </div>
+                    <div class="image-preview-wrap" id="dropZone" onclick="document.getElementById('ImageFile').click()">
+                        <div class="upload-placeholder" id="uploadPlaceholder">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <p class="mb-1 fw-500" style="font-weight:500;">Nhấp để tải ảnh lên</p>
+                            <small>PNG, JPG, WEBP (tối đa 5MB)</small>
+                        </div>
+                        <img id="previewImg" src="" alt="Xem trước ảnh">
+                    </div>
+                    <input type="file" name="ImageFile" id="ImageFile" accept="image/*" class="d-none">
+                    <input type="hidden" name="ImageUrl" id="ImageUrl">
+                </div>
+
+                <!-- Thao tác -->
+                <div class="form-card">
+                    <div class="form-card-title">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Lưu bài viết
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-save-article">
+                            <i class="fa-solid fa-floppy-disk me-2"></i>Lưu bài viết
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary btn-cancel text-center">
+                            <i class="fa-solid fa-xmark me-2"></i>Hủy
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <!-- Quill.js CDN - Free, no API key required -->
+    <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
+    <style>
+        #quillEditor {
+            border-radius: 0 0 10px 10px;
+            border: 1.5px solid #e5e7eb;
+            border-top: none;
+        }
+        .ql-toolbar.ql-snow {
+            border-radius: 10px 10px 0 0;
+            border: 1.5px solid #e5e7eb;
+            background: #f8f9ff;
+            font-family: Inter, Arial, sans-serif;
+        }
+        .ql-container.ql-snow {
+            font-family: Inter, Arial, sans-serif;
+            font-size: 15px;
+        }
+        .ql-editor { min-height: 350px; color: #333; }
+        .ql-editor.ql-blank::before { color: #aaa; font-style: normal; }
+    </style>
+    <script>
+        // Initialize Quill editor
+        var quill = new Quill('#quillEditor', {
+            theme: 'snow',
+            placeholder: 'Viết nội dung bài viết tại đây...',
+            modules: {
+                toolbar: [
+                    [{ 'header': [1, 2, 3, 4, false] }],
+                    ['bold', 'italic', 'underline', 'strike'],
+                    [{ 'color': [] }, { 'background': [] }],
+                    [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                    [{ 'indent': '-1'}, { 'indent': '+1' }],
+                    [{ 'align': [] }],
+                    ['link', 'image', 'blockquote', 'code-block'],
+                    ['clean']
+                ]
+            }
+        });
+
+        // Sync Quill content to hidden textarea before form submit
+        document.getElementById('articleForm').addEventListener('submit', function() {
+            document.getElementById('Content').value = quill.root.innerHTML;
+        });
+
+        // Image preview
+        document.getElementById('ImageFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.size > 5 * 1024 * 1024) {
+                Swal.fire({ icon: 'warning', title: 'File quá lớn', text: 'Vui lòng chọn ảnh nhỏ hơn 5MB.' });
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const img = document.getElementById('previewImg');
+                const placeholder = document.getElementById('uploadPlaceholder');
+                img.src = ev.target.result;
+                img.style.display = 'block';
+                placeholder.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Drag & drop
+        const dropZone = document.getElementById('dropZone');
+        dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.style.borderColor = '#0d6efd'; });
+        dropZone.addEventListener('dragleave', () => { dropZone.style.borderColor = '#d0d7de'; });
+        dropZone.addEventListener('drop', e => {
+            e.preventDefault();
+            dropZone.style.borderColor = '#d0d7de';
+            const dt = e.dataTransfer;
+            if (dt.files.length > 0) {
+                document.getElementById('ImageFile').files = dt.files;
+                document.getElementById('ImageFile').dispatchEvent(new Event('change'));
+            }
+        });
+    </script>
+}

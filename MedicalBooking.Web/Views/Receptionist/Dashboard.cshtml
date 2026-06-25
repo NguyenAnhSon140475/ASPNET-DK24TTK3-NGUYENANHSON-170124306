@@ -1,0 +1,133 @@
+@{
+    ViewData["Title"] = "Bảng Tiếp Đón & Check-In Lễ Tân";
+    Layout = "_Layout";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Quầy Tiếp Đón Lễ Tân 🏢</h2>
+            <p class="text-muted mb-0">Theo dõi lịch khám tại nhà và làm thủ tục Check-in cho bệnh nhân.</p>
+        </div>
+        <div class="text-end">
+            <span class="badge bg-primary px-3 py-2 rounded-pill fs-6 shadow-sm">Hotline: 1900 6868</span>
+        </div>
+    </div>
+
+    <!-- Stats summary -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-white">
+                <div class="card-body p-4 d-flex align-items-center">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-3 me-3 d-flex align-items-center justify-content-center" style="width: 55px; height: 55px;">
+                        <i class="fa-solid fa-calendar-day fs-4"></i>
+                    </div>
+                    <div>
+                        <p class="text-muted mb-1 fw-semibold small">Tổng lịch hẹn hôm nay</p>
+                        <h4 class="fw-bold mb-0">15 ca khám</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-white">
+                <div class="card-body p-4 d-flex align-items-center">
+                    <div class="bg-warning bg-opacity-10 text-warning rounded-circle p-3 me-3 d-flex align-items-center justify-content-center" style="width: 55px; height: 55px;">
+                        <i class="fa-solid fa-clock-rotate-left fs-4"></i>
+                    </div>
+                    <div>
+                        <p class="text-muted mb-1 fw-semibold small">Đang chờ tiếp đón</p>
+                        <h4 class="fw-bold mb-0">4 bệnh nhân</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-white">
+                <div class="card-body p-4 d-flex align-items-center">
+                    <div class="bg-success bg-opacity-10 text-success rounded-circle p-3 me-3 d-flex align-items-center justify-content-center" style="width: 55px; height: 55px;">
+                        <i class="fa-solid fa-circle-check fs-4"></i>
+                    </div>
+                    <div>
+                        <p class="text-muted mb-1 fw-semibold small">Đã check-in thành công</p>
+                        <h4 class="fw-bold mb-0">11 ca khám</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table of Checkins -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+        <div class="card-header bg-white border-0 pt-4 pb-3 px-4 d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold text-dark mb-0">Danh sách tiếp nhận bệnh nhân hôm nay</h5>
+            <div class="input-group input-group-sm w-auto rounded-pill overflow-hidden border">
+                <span class="input-group-text bg-light border-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                <input type="text" class="form-control border-0" placeholder="Tìm tên bệnh nhân..." style="width: 200px;">
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light text-muted">
+                        <tr>
+                            <th class="ps-4">Thời gian</th>
+                            <th>Bệnh nhân</th>
+                            <th>Bác sĩ khám</th>
+                            <th>Chuyên khoa</th>
+                            <th>Thanh toán</th>
+                            <th>Trạng thái</th>
+                            <th class="pe-4 text-end">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="ps-4 fw-bold text-primary">08:00 - 09:00</td>
+                            <td>
+                                <div class="fw-semibold text-dark">Nguyễn Thị Thảo</div>
+                                <small class="text-muted">SĐT: 0987 654 321</small>
+                            </td>
+                            <td>BS. Nguyễn Văn A</td>
+                            <td>Tim Mạch</td>
+                            <td><span class="badge bg-success-subtle text-success border border-success-subtle">Đã thanh toán (VNPay)</span></td>
+                            <td><span class="badge bg-success bg-opacity-10 text-success rounded">Đã khám</span></td>
+                            <td class="pe-4 text-end">
+                                <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" disabled>Hoàn thành</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="ps-4 fw-bold text-primary">09:15 - 10:15</td>
+                            <td>
+                                <div class="fw-bold text-dark">Nguyễn Văn Bệnh</div>
+                                <small class="text-muted">SĐT: 0912 345 678</small>
+                            </td>
+                            <td>BS. Nguyễn Văn A</td>
+                            <td>Tim Mạch</td>
+                            <td><span class="badge bg-warning-subtle text-warning border border-warning-subtle">Tại nhà (COD)</span></td>
+                            <td><span class="badge bg-warning bg-opacity-10 text-warning rounded">Chờ tiếp đón</span></td>
+                            <td class="pe-4 text-end">
+                                <button class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm me-1" onclick="alert('Đã làm thủ tục Check-in cho bệnh nhân Nguyễn Văn Bệnh')">Check-in</button>
+                                <button class="btn btn-sm btn-outline-danger rounded-pill px-3">Hủy</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="ps-4 fw-bold text-primary">10:30 - 11:30</td>
+                            <td>
+                                <div class="fw-semibold text-dark">Lê Hoàng Nam</div>
+                                <small class="text-muted">SĐT: 0965 112 233</small>
+                            </td>
+                            <td>BS. Nguyễn Văn A</td>
+                            <td>Tim Mạch</td>
+                            <td><span class="badge bg-success-subtle text-success border border-success-subtle">Đã thanh toán (VNPay)</span></td>
+                            <td><span class="badge bg-secondary bg-opacity-10 text-secondary rounded">Chờ tiếp đón</span></td>
+                            <td class="pe-4 text-end">
+                                <button class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm me-1">Check-in</button>
+                                <button class="btn btn-sm btn-outline-danger rounded-pill px-3">Hủy</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

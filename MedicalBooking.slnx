@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="MedicalBooking.Common/MedicalBooking.Common.csproj" />
+  <Project Path="MedicalBooking.Core/MedicalBooking.Core.csproj" />
+  <Project Path="MedicalBooking.Infrastructure/MedicalBooking.Infrastructure.csproj" />
+  <Project Path="MedicalBooking.Tests/MedicalBooking.Tests.csproj" />
+  <Project Path="MedicalBooking.Web/MedicalBooking.Web.csproj" />
+</Solution>

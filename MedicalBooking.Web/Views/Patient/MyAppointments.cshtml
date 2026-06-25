@@ -1,0 +1,371 @@
+@model IEnumerable<MedicalBooking.Core.ViewModels.AppointmentListViewModel>
+@using MedicalBooking.Core.Enums
+
+@{
+    ViewData["Title"] = "Lịch Hẹn Của Tôi";
+    Layout = "_Layout";
+    var currentPage = (int)(ViewBag.CurrentPage ?? 1);
+    var totalPages  = (int)(ViewBag.TotalPages ?? 1);
+    var totalCount  = (int)(ViewBag.TotalCount ?? 0);
+    var items = Model?.ToList() ?? new List<MedicalBooking.Core.ViewModels.AppointmentListViewModel>();
+}
+
+@section Styles {
+<style>
+    body { background: #f0f4ff; }
+
+    .page-header {
+        background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%);
+        padding: 40px 0 65px;
+        position: relative;
+        overflow: hidden;
+    }
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: -50px; right: -50px;
+        width: 220px; height: 220px;
+        background: rgba(255,255,255,0.07);
+        border-radius: 50%;
+    }
+    .page-header h1 { color: white; font-weight: 700; font-size: 1.9rem; margin: 0; }
+    .page-header p  { color: rgba(255,255,255,0.8); margin: 6px 0 0; }
+
+    .main-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 4px 30px rgba(0,0,0,0.07);
+        overflow: hidden;
+        margin-top: -45px;
+        position: relative;
+        z-index: 10;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+        padding: 20px 28px;
+        background: #f8f9ff;
+        border-bottom: 1.5px solid #eef0ff;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .filter-btn {
+        border-radius: 50px;
+        padding: 6px 18px;
+        font-size: 0.83rem;
+        font-weight: 600;
+        border: 1.5px solid #e0e4f0;
+        background: white;
+        color: #666;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+    .filter-btn:hover, .filter-btn.active {
+        background: #0d6efd;
+        border-color: #0d6efd;
+        color: white;
+    }
+
+    /* Table */
+    .appt-table { width: 100%; border-collapse: collapse; }
+    .appt-table thead th {
+        padding: 14px 20px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #888;
+        background: #f8f9ff;
+        border-bottom: 1.5px solid #eef0ff;
+    }
+    .appt-table tbody tr {
+        border-bottom: 1px solid #f0f4ff;
+        transition: background 0.15s;
+    }
+    .appt-table tbody tr:hover { background: #f8f9ff; }
+    .appt-table tbody tr:last-child { border-bottom: none; }
+    .appt-table td { padding: 16px 20px; vertical-align: middle; }
+
+    .doctor-chip {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .doctor-chip .avatar {
+        width: 42px; height: 42px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #e8f0fe, #c5d9fb);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #0d6efd;
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+    .doctor-chip .name { font-weight: 600; font-size: 0.88rem; color: #1a1a2e; }
+    .doctor-chip .spec { font-size: 0.75rem; color: #0d6efd; font-weight: 500; margin-top: 2px; }
+
+    .date-chip .date { font-weight: 600; font-size: 0.88rem; color: #1a1a2e; }
+    .date-chip .time { font-size: 0.75rem; color: #888; margin-top: 2px; }
+
+    .badge-status {
+        border-radius: 50px;
+        padding: 5px 14px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        white-space: nowrap;
+        display: inline-block;
+    }
+    .status-pending   { background: #fff8e1; color: #f59e0b; }
+    .status-confirmed { background: #e8f5e9; color: #22c55e; }
+    .status-completed { background: #e8f0fe; color: #0d6efd; }
+    .status-cancelled { background: #fde8e8; color: #ef4444; }
+
+    .action-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-action {
+        border-radius: 50px;
+        padding: 5px 14px;
+        font-size: 0.76rem;
+        font-weight: 600;
+        border: 1.5px solid;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    /* Pagination */
+    .pagination-wrap {
+        padding: 20px 28px;
+        border-top: 1.5px solid #f0f4ff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .pagination-info { font-size: 0.85rem; color: #888; }
+    .page-btns { display: flex; gap: 6px; }
+    .page-btn {
+        width: 36px; height: 36px;
+        border-radius: 10px;
+        border: 1.5px solid #e0e4f0;
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #555;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    .page-btn:hover, .page-btn.active {
+        background: #0d6efd;
+        border-color: #0d6efd;
+        color: white;
+    }
+    .page-btn.disabled { opacity: 0.4; pointer-events: none; }
+
+    .empty-state {
+        padding: 80px 24px;
+        text-align: center;
+    }
+    .empty-state .icon-wrap {
+        width: 100px; height: 100px;
+        background: #f0f4ff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 24px;
+    }
+</style>
+}
+
+<!-- Page Header -->
+<section class="page-header">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-2">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item">
+                    <a href="@Url.Action("Dashboard", "Patient")" style="color:rgba(255,255,255,0.7);">
+                        <i class="fa-solid fa-house me-1"></i>Dashboard
+                    </a>
+                </li>
+                <li class="breadcrumb-item active" style="color:rgba(255,255,255,0.9);">Lịch hẹn của tôi</li>
+            </ol>
+        </nav>
+        <div class="d-flex align-items-center gap-3">
+            <div style="width:52px;height:52px;background:rgba(255,255,255,0.2);border-radius:16px;display:flex;align-items:center;justify-content:center;">
+                <i class="fa-solid fa-calendar-check fa-lg text-white"></i>
+            </div>
+            <div>
+                <h1>Lịch Hẹn Của Tôi</h1>
+                <p>Quản lý tất cả lịch khám bệnh của bạn · Tổng cộng <strong style="color:white;">@totalCount</strong> lịch hẹn</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container pb-5">
+    <div class="main-card">
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <span class="text-muted small fw-semibold me-2">Lọc theo:</span>
+            <a href="@Url.Action("MyAppointments", "Patient")" class="filter-btn @(ViewBag.StatusFilter == null ? "active" : "")">
+                Tất cả (@totalCount)
+            </a>
+            <a href="@Url.Action("MyAppointments", "Patient", new { status = "Pending" })" 
+               class="filter-btn @(ViewBag.StatusFilter == "Pending" ? "active" : "")">
+                Chờ xác nhận
+            </a>
+            <a href="@Url.Action("MyAppointments", "Patient", new { status = "Confirmed" })" 
+               class="filter-btn @(ViewBag.StatusFilter == "Confirmed" ? "active" : "")">
+                Đã xác nhận
+            </a>
+            <a href="@Url.Action("MyAppointments", "Patient", new { status = "Completed" })" 
+               class="filter-btn @(ViewBag.StatusFilter == "Completed" ? "active" : "")">
+                Hoàn thành
+            </a>
+            <a href="@Url.Action("MyAppointments", "Patient", new { status = "Cancelled" })" 
+               class="filter-btn @(ViewBag.StatusFilter == "Cancelled" ? "active" : "")">
+                Đã hủy
+            </a>
+            <a href="@Url.Action("Search", "Appointment")" class="btn btn-primary btn-sm rounded-pill px-3 ms-auto fw-semibold">
+                <i class="fa-solid fa-plus me-1"></i>Đặt lịch mới
+            </a>
+        </div>
+
+        <!-- Table -->
+        @if (items.Any())
+        {
+            <div class="table-responsive">
+                <table class="appt-table">
+                    <thead>
+                        <tr>
+                            <th>Bác sĩ / Chuyên khoa</th>
+                            <th>Ngày & Giờ khám</th>
+                            <th>Phòng khám</th>
+                            <th>Phí khám</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var appt in items)
+                        {
+                            var statusClass = appt.Status switch {
+                                AppointmentStatus.Pending   => "status-pending",
+                                AppointmentStatus.Confirmed => "status-confirmed",
+                                AppointmentStatus.Completed => "status-completed",
+                                AppointmentStatus.Cancelled => "status-cancelled",
+                                _ => "status-pending"
+                            };
+                            var statusText = appt.Status switch {
+                                AppointmentStatus.Pending   => "Chờ xác nhận",
+                                AppointmentStatus.Confirmed => "Đã xác nhận",
+                                AppointmentStatus.Completed => "Hoàn thành",
+                                AppointmentStatus.Cancelled => "Đã hủy",
+                                _ => "Không rõ"
+                            };
+                            var canCancel = appt.Status == AppointmentStatus.Pending || appt.Status == AppointmentStatus.Confirmed;
+                            <tr>
+                                <td>
+                                    <div class="doctor-chip">
+                                        <div class="avatar">
+                                            <i class="fa-solid fa-user-doctor"></i>
+                                        </div>
+                                        <div>
+                                            <div class="name">@appt.DoctorName</div>
+                                            <div class="spec">@appt.Specialization</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="date-chip">
+                                        <div class="date">@appt.AppointmentDate.ToString("dd/MM/yyyy")</div>
+                                        <div class="time"><i class="fa-regular fa-clock me-1"></i>@appt.AppointmentTime.ToString(@"hh\:mm")</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="font-size:0.85rem; color:#555;">@appt.ClinicName</div>
+                                </td>
+                                <td>
+                                    <div style="font-size:0.85rem; color:#555;">
+                                        @appt.TotalFee.ToString("N0") ₫
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge-status @statusClass">@statusText</span>
+                                </td>
+                                <td>
+                                    <div class="action-btns">
+                                        <a href="@Url.Action("Details", "Appointment", new { id = appt.Id })"
+                                           class="btn-action" style="border-color:#0d6efd; color:#0d6efd;">
+                                            Chi tiết
+                                        </a>
+                                        @if (canCancel)
+                                        {
+                                            <form asp-controller="Appointment" asp-action="Cancel" asp-route-id="@appt.Id"
+                                                  method="post" style="display:inline;"
+                                                  onsubmit="return confirm('Bạn có chắc muốn hủy lịch hẹn này?')">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn-action"
+                                                        style="border-color:#ef4444; color:#ef4444; background:none; cursor:pointer;">
+                                                    Hủy
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination-wrap">
+                <div class="pagination-info">
+                    Trang @currentPage / @totalPages
+                    &nbsp;·&nbsp; Tổng @totalCount lịch hẹn
+                </div>
+                <div class="page-btns">
+                    <a href="@Url.Action("MyAppointments", "Patient", new { page = currentPage - 1 })"
+                       class="page-btn @(currentPage <= 1 ? "disabled" : "")">
+                        <i class="fa-solid fa-chevron-left" style="font-size:0.7rem;"></i>
+                    </a>
+                    @for (int p = 1; p <= totalPages; p++)
+                    {
+                        <a href="@Url.Action("MyAppointments", "Patient", new { page = p })"
+                           class="page-btn @(p == currentPage ? "active" : "")">
+                            @p
+                        </a>
+                    }
+                    <a href="@Url.Action("MyAppointments", "Patient", new { page = currentPage + 1 })"
+                       class="page-btn @(currentPage >= totalPages ? "disabled" : "")">
+                        <i class="fa-solid fa-chevron-right" style="font-size:0.7rem;"></i>
+                    </a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <div class="icon-wrap">
+                    <i class="fa-solid fa-calendar-xmark text-primary opacity-50" style="font-size:2.5rem;"></i>
+                </div>
+                <h4 class="fw-bold mb-2">Chưa có lịch hẹn nào</h4>
+                <p class="text-muted mb-4">
+                    Bạn chưa có lịch khám bệnh nào. Hãy tìm bác sĩ và đặt lịch ngay!
+                </p>
+                <a href="@Url.Action("Search", "Appointment")" class="btn btn-primary rounded-pill px-5 py-2 fw-semibold">
+                    <i class="fa-solid fa-search me-2"></i>Tìm Bác Sĩ & Đặt Lịch Ngay
+                </a>
+            </div>
+        }
+    </div>
+</div>

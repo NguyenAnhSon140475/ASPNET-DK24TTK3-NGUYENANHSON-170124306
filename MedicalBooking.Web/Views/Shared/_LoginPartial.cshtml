@@ -1,0 +1,44 @@
+@using Microsoft.AspNetCore.Identity
+@using MedicalBooking.Core.Entities
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<ul class="navbar-nav">
+@if (SignInManager.IsSignedIn(User))
+{
+    var user = await UserManager.GetUserAsync(User);
+    var displayName = user?.FullName ?? User.Identity?.Name;
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <img src="https://ui-avatars.com/api/?name=@displayName&background=0d6efd&color=fff" class="rounded-circle me-2" alt="Avatar" width="30" height="30">
+            <span>Chào, @displayName</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" aria-labelledby="userDropdown">
+            @if (User.IsInRole("Admin") || User.IsInRole("Doctor"))
+            {
+                <li><a class="dropdown-item" href="/Admin/Dashboard"><i class="fa-solid fa-gauge me-2 text-muted"></i> Bảng điều khiển</a></li>
+            }
+            else
+            {
+                <li><a class="dropdown-item" href="/Patient/Dashboard"><i class="fa-solid fa-user me-2 text-muted"></i> Hồ sơ của tôi</a></li>
+                <li><a class="dropdown-item" href="/Patient/MyAppointments"><i class="fa-regular fa-calendar-check me-2 text-muted"></i> Lịch khám của tôi</a></li>
+            }
+            <li><hr class="dropdown-divider"></li>
+            <li>
+                <form class="form-inline" asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="dropdown-item text-danger"><i class="fa-solid fa-sign-out-alt me-2"></i> Đăng xuất</button>
+                </form>
+            </li>
+        </ul>
+    </li>
+}
+else
+{
+    <li class="nav-item">
+        <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login">Đăng nhập</a>
+    </li>
+    <li class="nav-item ms-2">
+        <a class="btn btn-primary-custom" asp-area="" asp-controller="Account" asp-action="Register">Đăng ký ngay</a>
+    </li>
+}
+</ul>

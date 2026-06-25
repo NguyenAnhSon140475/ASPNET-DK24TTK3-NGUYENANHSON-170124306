@@ -1,0 +1,390 @@
+@model IEnumerable<MedicalBooking.Core.ViewModels.AppointmentListViewModel>
+@using MedicalBooking.Core.Enums
+
+@{
+    ViewData["Title"] = "Bảng Điều Khiển Bệnh Nhân";
+    Layout = "_Layout";
+    var patientName = ViewBag.PatientName as string ?? "Bệnh nhân";
+    var totalAppointments = (int)(ViewBag.TotalAppointments ?? 0);
+    var upcomingCount = (int)(ViewBag.UpcomingCount ?? 0);
+    var appointmentList = Model?.ToList() ?? new List<MedicalBooking.Core.ViewModels.AppointmentListViewModel>();
+}
+
+@section Styles {
+<style>
+    body { background: #f0f4ff; }
+
+    .patient-hero {
+        background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%);
+        padding: 36px 0 70px;
+        position: relative;
+        overflow: hidden;
+    }
+    .patient-hero::before {
+        content: '';
+        position: absolute;
+        top: -60px; right: -60px;
+        width: 280px; height: 280px;
+        background: rgba(255,255,255,0.07);
+        border-radius: 50%;
+    }
+    .patient-hero::after {
+        content: '';
+        position: absolute;
+        bottom: -40px; left: -40px;
+        width: 200px; height: 200px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+    }
+    .patient-hero h2 { color: white; font-weight: 700; font-size: 1.8rem; }
+    .patient-hero p { color: rgba(255,255,255,0.8); }
+
+    .stat-card {
+        background: white;
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: none;
+        height: 100%;
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+    }
+    .stat-icon {
+        width: 56px; height: 56px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+    .stat-value {
+        font-size: 2.2rem;
+        font-weight: 800;
+        line-height: 1;
+    }
+    .stat-label { font-size: 0.85rem; color: #888; font-weight: 500; margin-top: 4px; }
+
+    .content-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+        border: none;
+        overflow: hidden;
+    }
+    .content-card-header {
+        padding: 22px 28px 16px;
+        border-bottom: 1px solid #f0f4ff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .content-card-header h5 {
+        font-weight: 700;
+        color: #1a1a2e;
+        margin: 0;
+    }
+
+    .appt-row {
+        padding: 16px 28px;
+        border-bottom: 1px solid #f7f8ff;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        transition: background 0.2s;
+    }
+    .appt-row:last-child { border-bottom: none; }
+    .appt-row:hover { background: #f8f9ff; }
+
+    .doctor-avatar {
+        width: 48px; height: 48px;
+        border-radius: 14px;
+        object-fit: cover;
+        background: #e8f0fe;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #0d6efd;
+        font-size: 1.3rem;
+        flex-shrink: 0;
+    }
+    .appt-info { flex: 1; min-width: 0; }
+    .appt-doctor { font-weight: 600; color: #1a1a2e; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .appt-specialty { color: #0d6efd; font-size: 0.78rem; font-weight: 500; }
+    .appt-datetime { font-size: 0.8rem; color: #666; margin-top: 2px; }
+
+    .badge-status {
+        border-radius: 50px;
+        padding: 5px 14px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .badge-pending   { background: #fff8e1; color: #f59e0b; }
+    .badge-confirmed { background: #e8f5e9; color: #22c55e; }
+    .badge-completed { background: #e8f0fe; color: #0d6efd; }
+    .badge-cancelled { background: #fde8e8; color: #ef4444; }
+
+    .book-cta {
+        background: linear-gradient(135deg, #0d6efd, #0dcaf0);
+        border-radius: 20px;
+        padding: 32px 24px;
+        text-align: center;
+        color: white;
+    }
+    .book-cta .icon-wrap {
+        width: 72px; height: 72px;
+        background: rgba(255,255,255,0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 18px;
+    }
+    .book-cta h5 { font-weight: 700; font-size: 1.15rem; }
+    .book-cta p { opacity: 0.85; font-size: 0.9rem; }
+    .btn-book-cta {
+        background: white;
+        color: #0d6efd;
+        border: none;
+        border-radius: 50px;
+        padding: 12px 28px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        width: 100%;
+        transition: all 0.2s;
+    }
+    .btn-book-cta:hover {
+        background: #f0f4ff;
+        color: #0d6efd;
+        transform: translateY(-2px);
+    }
+
+    .quick-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        text-decoration: none;
+        color: #333;
+        transition: all 0.2s;
+        border: 1.5px solid #f0f0f0;
+        background: white;
+    }
+    .quick-link:hover {
+        border-color: #0d6efd;
+        background: #f0f4ff;
+        color: #0d6efd;
+        transform: translateX(4px);
+    }
+    .quick-link .ql-icon {
+        width: 38px; height: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+    .quick-link span { font-weight: 600; font-size: 0.88rem; }
+
+    .empty-appt {
+        padding: 48px 24px;
+        text-align: center;
+        color: #aaa;
+    }
+    .empty-appt i { font-size: 3rem; margin-bottom: 12px; display: block; opacity: 0.3; }
+</style>
+}
+
+<!-- Hero -->
+<section class="patient-hero">
+    <div class="container">
+        <div class="d-flex align-items-center gap-3">
+            <div style="width:56px;height:56px;background:rgba(255,255,255,0.2);border-radius:18px;display:flex;align-items:center;justify-content:center;">
+                <i class="fa-solid fa-user-circle fa-2x text-white"></i>
+            </div>
+            <div>
+                <p class="mb-0 small" style="color:rgba(255,255,255,0.7);">Xin chào 👋</p>
+                <h2 class="mb-0">@patientName</h2>
+                <p class="mb-0 small" style="color:rgba(255,255,255,0.75);">Chào mừng bạn trở lại hệ thống đặt lịch khám bệnh</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container" style="margin-top: -46px; padding-bottom: 50px;">
+
+    <!-- Stats Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="stat-icon" style="background: #e8f5e9;">
+                        <i class="fa-solid fa-calendar-check" style="color: #22c55e;"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value" style="color: #22c55e;">@upcomingCount</div>
+                        <div class="stat-label">Lịch hẹn sắp tới</div>
+                    </div>
+                </div>
+                <a href="@Url.Action("MyAppointments", "Patient")" class="text-decoration-none text-primary small fw-semibold">
+                    Xem danh sách <i class="fa-solid fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="stat-icon" style="background: #e8f0fe;">
+                        <i class="fa-solid fa-clock-rotate-left" style="color: #0d6efd;"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value" style="color: #0d6efd;">@totalAppointments</div>
+                        <div class="stat-label">Tổng lịch khám</div>
+                    </div>
+                </div>
+                <a href="@Url.Action("MyAppointments", "Patient")" class="text-decoration-none text-primary small fw-semibold">
+                    Xem lịch sử <i class="fa-solid fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="stat-icon" style="background: #fff8e1;">
+                        <i class="fa-solid fa-stethoscope" style="color: #f59e0b;"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value" style="color: #f59e0b;">
+                            @appointmentList.Count(a => a.Status == AppointmentStatus.Completed)
+                        </div>
+                        <div class="stat-label">Lượt khám hoàn thành</div>
+                    </div>
+                </div>
+                <a href="@Url.Action("Search", "Appointment")" class="text-decoration-none text-primary small fw-semibold">
+                    Đặt lịch mới <i class="fa-solid fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="row g-4">
+        <!-- Left: Upcoming Appointments -->
+        <div class="col-lg-8">
+            <div class="content-card">
+                <div class="content-card-header">
+                    <h5><i class="fa-solid fa-calendar-days text-primary me-2"></i>Lịch Khám Sắp Tới</h5>
+                    <a href="@Url.Action("MyAppointments", "Patient")" class="text-primary text-decoration-none small fw-semibold">
+                        Xem tất cả <i class="fa-solid fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+
+                @if (appointmentList.Any())
+                {
+                    @foreach (var appt in appointmentList.Take(5))
+                    {
+                        var statusClass = appt.Status switch {
+                            AppointmentStatus.Pending   => "badge-pending",
+                            AppointmentStatus.Confirmed => "badge-confirmed",
+                            AppointmentStatus.Completed => "badge-completed",
+                            AppointmentStatus.Cancelled => "badge-cancelled",
+                            _ => "badge-pending"
+                        };
+                        var statusText = appt.Status switch {
+                            AppointmentStatus.Pending   => "Chờ xác nhận",
+                            AppointmentStatus.Confirmed => "Đã xác nhận",
+                            AppointmentStatus.Completed => "Hoàn thành",
+                            AppointmentStatus.Cancelled => "Đã hủy",
+                            _ => "Không rõ"
+                        };
+                        <div class="appt-row">
+                            <div class="doctor-avatar">
+                                <i class="fa-solid fa-user-doctor"></i>
+                            </div>
+                            <div class="appt-info">
+                                <div class="appt-doctor">@appt.DoctorName</div>
+                                <div class="appt-specialty">@appt.Specialization</div>
+                                <div class="appt-datetime">
+                                    <i class="fa-regular fa-calendar me-1"></i>@appt.AppointmentDate.ToString("dd/MM/yyyy")
+                                    &nbsp;·&nbsp;
+                                    <i class="fa-regular fa-clock me-1"></i>@appt.AppointmentTime.ToString(@"hh\:mm")
+                                </div>
+                            </div>
+                            <div class="d-flex flex-column align-items-end gap-2">
+                                <span class="badge-status @statusClass">@statusText</span>
+                                <a href="@Url.Action("Details", "Appointment", new { id = appt.Id })"
+                                   class="btn btn-sm btn-outline-primary rounded-pill px-3" style="font-size:0.76rem;">
+                                    Chi tiết
+                                </a>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-appt">
+                        <i class="fa-solid fa-calendar-xmark"></i>
+                        <p class="fw-semibold mb-1" style="color: #555;">Chưa có lịch khám nào</p>
+                        <p class="small mb-0">Hãy đặt lịch khám bác sĩ ngay hôm nay!</p>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Right: Quick Actions -->
+        <div class="col-lg-4">
+            <!-- Book CTA -->
+            <div class="book-cta mb-4">
+                <div class="icon-wrap">
+                    <i class="fa-solid fa-calendar-plus fa-2x"></i>
+                </div>
+                <h5>Đặt Lịch Khám Mới</h5>
+                <p>Tìm bác sĩ phù hợp và đặt lịch khám ngay trong vài bước đơn giản.</p>
+                <a href="@Url.Action("Search", "Appointment")" class="btn btn-book-cta">
+                    <i class="fa-solid fa-search me-2"></i>Tìm Bác Sĩ & Đặt Lịch
+                </a>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="content-card p-3">
+                <h6 class="fw-bold px-2 mb-3" style="color:#1a1a2e;">Truy cập nhanh</h6>
+                <div class="d-flex flex-column gap-2">
+                    <a href="@Url.Action("MyAppointments", "Patient")" class="quick-link">
+                        <div class="ql-icon" style="background:#e8f0fe; color:#0d6efd;">
+                            <i class="fa-solid fa-list-check"></i>
+                        </div>
+                        <span>Tất cả lịch hẹn của tôi</span>
+                        <i class="fa-solid fa-chevron-right ms-auto text-muted" style="font-size:0.7rem;"></i>
+                    </a>
+                    <a href="@Url.Action("SearchDoctor", "Home")" class="quick-link">
+                        <div class="ql-icon" style="background:#e8f5e9; color:#22c55e;">
+                            <i class="fa-solid fa-user-doctor"></i>
+                        </div>
+                        <span>Tìm kiếm bác sĩ</span>
+                        <i class="fa-solid fa-chevron-right ms-auto text-muted" style="font-size:0.7rem;"></i>
+                    </a>
+                    <a href="@Url.Action("Search", "Appointment")" class="quick-link">
+                        <div class="ql-icon" style="background:#fff8e1; color:#f59e0b;">
+                            <i class="fa-solid fa-calendar-plus"></i>
+                        </div>
+                        <span>Đặt lịch khám mới</span>
+                        <i class="fa-solid fa-chevron-right ms-auto text-muted" style="font-size:0.7rem;"></i>
+                    </a>
+                    <a href="@Url.Action("Index", "Contact")" class="quick-link">
+                        <div class="ql-icon" style="background:#fde8e8; color:#ef4444;">
+                            <i class="fa-solid fa-headset"></i>
+                        </div>
+                        <span>Liên hệ hỗ trợ</span>
+                        <i class="fa-solid fa-chevron-right ms-auto text-muted" style="font-size:0.7rem;"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

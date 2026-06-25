@@ -1,0 +1,534 @@
+@model MedicalBooking.Web.ViewModels.HomeViewModel
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+@section Styles {
+    <style>
+        .hero-section {
+            background: linear-gradient(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.8)), url('https://images.unsplash.com/photo-1579684385127-1ef15d508118?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80') center/cover;
+            padding: 120px 0 80px;
+            position: relative;
+        }
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 20px;
+        }
+        .hero-title span {
+            color: var(--primary-color);
+        }
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 40px;
+        }
+        .search-box {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+            margin-top: -50px;
+            position: relative;
+            z-index: 10;
+        }
+        /* Autocomplete dropdown */
+        .autocomplete-wrap { position: relative; }
+        .autocomplete-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0; right: 0;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.14);
+            border: 1px solid #e8eef8;
+            z-index: 9999;
+            overflow: hidden;
+            max-height: 420px;
+            overflow-y: auto;
+        }
+        .autocomplete-header {
+            padding: 10px 16px 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #888;
+            border-bottom: 1px solid #f0f4ff;
+            background: #fafcff;
+        }
+        .autocomplete-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            cursor: pointer;
+            transition: background 0.15s;
+            text-decoration: none;
+            color: inherit;
+        }
+        .autocomplete-item:hover { background: #f0f6ff; }
+        .autocomplete-avatar {
+            width: 42px; height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, #e8f0fe, #c5d9fb);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .autocomplete-avatar img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
+        .autocomplete-avatar i { color: #0d6efd; opacity: 0.5; font-size: 1.2rem; }
+        .autocomplete-info { flex: 1; min-width: 0; }
+        .autocomplete-name { font-weight: 600; font-size: 0.92rem; color: #1a1a2e; }
+        .autocomplete-spec { font-size: 0.78rem; color: #0d6efd; font-weight: 500; }
+        .autocomplete-meta { font-size: 0.75rem; color: #888; }
+        .autocomplete-fee { font-size: 0.78rem; font-weight: 600; color: #198754; }
+        .autocomplete-see-all {
+            display: block;
+            text-align: center;
+            padding: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #0d6efd;
+            border-top: 1px solid #f0f4ff;
+            cursor: pointer;
+            background: #fafcff;
+        }
+        .autocomplete-see-all:hover { background: #e8f0fe; }
+        .specialty-badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: linear-gradient(135deg, #e8f0fe, #d2e3fc);
+            color: #0d6efd;
+            border-radius: 50px;
+            padding: 4px 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+        .stats-section {
+            padding: 60px 0;
+            background-color: white;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        .stat-text {
+            color: #666;
+            font-weight: 500;
+        }
+        .specialty-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            border: 1px solid #f0f0f0;
+            height: 100%;
+            cursor: pointer;
+        }
+        .specialty-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(13, 110, 253, 0.15);
+            border-color: var(--primary-color);
+        }
+        .specialty-img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 50%;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .specialty-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        /* About Us Section */
+        .about-image-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-gap: 15px;
+        }
+        .about-image-grid img {
+            width: 100%;
+            border-radius: 15px;
+            object-fit: cover;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .about-img-1 { height: 100%; grid-row: 1 / span 2; }
+        .about-img-2 { height: 200px; }
+        .about-img-3 { height: 200px; }
+
+        /* Doctor Team Section */
+        .doctor-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid #f0f0f0;
+        }
+        .doctor-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 1rem 2rem rgba(0,0,0,.1)!important;
+        }
+
+        /* News Section */
+        .news-card {
+            border-radius: 15px;
+            overflow: hidden;
+            border: none;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        .news-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        .news-img {
+            height: 200px;
+            object-fit: cover;
+            width: 100%;
+        }
+    </style>
+}
+
+<!-- Hero Section -->
+<section class="hero-section text-center">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <h1 class="hero-title">Chăm sóc sức khỏe toàn diện<br><span>Đặt lịch khám dễ dàng</span></h1>
+                <p class="hero-subtitle">Tìm kiếm bác sĩ giỏi, phòng khám uy tín và đặt lịch hẹn nhanh chóng chỉ với vài thao tác cơ bản.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Search Box -->
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="search-box">
+                <form asp-controller="Home" asp-action="SearchDoctor" method="get" id="homeSearchForm" class="row g-3 align-items-end">
+                    <div class="col-md-9">
+                        <label class="form-label fw-semibold small text-muted mb-1">
+                            <i class="fa-solid fa-stethoscope me-1 text-primary"></i>
+                            Nhập triệu chứng, bệnh hoặc tên bác sĩ
+                        </label>
+                        <div class="autocomplete-wrap">
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0">
+                                    <i class="fa-solid fa-magnifying-glass text-muted"></i>
+                                </span>
+                                <input type="text" name="keyword" id="homeKeywordInput"
+                                       class="form-control border-start-0 ps-0"
+                                       placeholder="VD: đau đầu, tiểu đường, tim mạch, BS. Nguyễn..."
+                                       autocomplete="off">
+                            </div>
+                            <!-- Autocomplete Dropdown -->
+                            <div id="homeAutoDropdown" class="autocomplete-dropdown"></div>
+                        </div>
+                        <!-- Specialty hint badge -->
+                        <div id="homeSpecialtyHint" class="mt-2" style="display:none;">
+                            <span class="specialty-badge-pill">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                <span>Chuyên khoa: <strong id="homeHintSpecialty"></strong></span>
+                            </span>
+                            <small class="text-muted ms-1" style="font-size:0.75rem;">được tự động phát hiện từ triệu chứng</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary w-100 py-2 rounded-pill fw-semibold">
+                            <i class="fa-solid fa-search me-1"></i>Tìm kiếm ngay
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Specialties Section -->
+<section class="py-5 bg-light mt-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Chuyên khoa nổi bật</h2>
+            <p class="text-muted">Lựa chọn chuyên khoa phù hợp với nhu cầu khám chữa bệnh của bạn</p>
+        </div>
+        <div class="row g-4">
+            @if (Model.Specialties.Any())
+            {
+                foreach (var spec in Model.Specialties)
+                {
+                    <div class="col-lg-3 col-md-4 col-6">
+                        <a href="/Blog/Details?slug=@spec.Slug" class="text-decoration-none text-dark">
+                            <div class="specialty-card">
+                                <img src="@(string.IsNullOrEmpty(spec.ImageUrl) ? "/images/default-specialty.png" : spec.ImageUrl)" alt="@spec.Title" class="specialty-img" onerror="this.src='https://placehold.co/100x100?text=Chuyên+khoa'" />
+                                <h5 class="specialty-title">@spec.Title</h5>
+                                <p class="text-muted small mb-0">@(spec.Summary?.Length > 50 ? spec.Summary.Substring(0, 50) + "..." : spec.Summary)</p>
+                            </div>
+                        </a>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12 text-center text-muted">Đang cập nhật chuyên khoa...</div>
+            }
+        </div>
+        <div class="text-center mt-5">
+            <a href="/Blog/Specialty" class="btn btn-outline-primary rounded-pill px-4 py-2">Xem tất cả chuyên khoa</a>
+        </div>
+    </div>
+</section>
+
+<!-- About Us Section -->
+<section class="py-5 my-4">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <div class="about-image-grid">
+                    <img src="@Model.AboutUsImage1" alt="About Us 1" class="about-img-1" />
+                    <img src="@Model.AboutUsImage2" alt="About Us 2" class="about-img-2" />
+                    <img src="@Model.AboutUsImage3" alt="About Us 3" class="about-img-3" />
+                </div>
+            </div>
+            <div class="col-lg-5 offset-lg-1">
+                <h6 class="text-primary fw-bold text-uppercase mb-2">Về Chúng Tôi</h6>
+                <h2 class="fw-bold mb-4">@Model.AboutUsTitle</h2>
+                <p class="text-muted mb-4" style="line-height: 1.8;">
+                    @Model.AboutUsSummary
+                </p>
+                <div class="d-flex gap-3 mb-4">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-2 me-3">
+                            <i class="fa-solid fa-user-doctor"></i>
+                        </div>
+                        <span class="fw-semibold">Đội ngũ chuyên nghiệp</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-2 me-3">
+                            <i class="fa-solid fa-hospital"></i>
+                        </div>
+                        <span class="fw-semibold">Trang thiết bị hiện đại</span>
+                    </div>
+                </div>
+                <a href="/Blog/AboutUs" class="btn btn-primary rounded-pill px-4 py-2">Xem thêm giới thiệu <i class="fa-solid fa-arrow-right ms-2"></i></a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Doctor Team Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Đội ngũ Bác sĩ</h2>
+            <p class="text-muted">Được đào tạo bài bản, tận tâm và giàu kinh nghiệm</p>
+        </div>
+        <div class="row g-4">
+            @if (Model.DoctorTeam.Any())
+            {
+                foreach (var doctor in Model.DoctorTeam)
+                {
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card doctor-card bg-white text-center p-4 h-100">
+                            <img src="@(string.IsNullOrEmpty(doctor.ImageUrl) ? "/images/default-doctor.jpg" : doctor.ImageUrl)" 
+                                 alt="@doctor.Title" 
+                                 class="rounded-circle mx-auto mb-3" 
+                                 style="width: 130px; height: 130px; object-fit: cover; border: 4px solid #f8f9fa;" onerror="this.src='https://placehold.co/150x150?text=Bác+sĩ'"/>
+                            
+                            <h5 class="fw-bold text-dark mb-1">@doctor.Title</h5>
+                            <p class="text-primary small mb-3 fw-semibold">Chuyên Khoa</p>
+                            <p class="text-muted small mb-4 flex-grow-1">@(doctor.Summary?.Length > 60 ? doctor.Summary.Substring(0, 60) + "..." : doctor.Summary)</p>
+                            
+                            <div>
+                                <a asp-controller="Blog" asp-action="Details" asp-route-slug="@doctor.Slug" class="btn btn-outline-primary btn-sm rounded-pill px-4">Xem hồ sơ</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12 text-center text-muted">Đang cập nhật danh sách bác sĩ...</div>
+            }
+        </div>
+        <div class="text-center mt-5">
+            <a href="/Blog/DoctorTeam" class="btn btn-outline-primary rounded-pill px-4 py-2">Xem toàn bộ đội ngũ</a>
+        </div>
+    </div>
+</section>
+
+<!-- News Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-5">
+            <div>
+                <h2 class="fw-bold mb-2">Tin Tức Y Tế</h2>
+                <p class="text-muted mb-0">Cập nhật những thông tin sức khỏe mới nhất</p>
+            </div>
+            <a href="/Blog" class="btn btn-outline-secondary rounded-pill px-4 d-none d-md-inline-block">Xem tất cả tin tức</a>
+        </div>
+        
+        <div class="row g-4">
+            @if (Model.News.Any())
+            {
+                foreach (var news in Model.News)
+                {
+                    <div class="col-lg-4 col-md-6">
+                        <div class="card news-card h-100">
+                            <img src="@(string.IsNullOrEmpty(news.ImageUrl) ? "https://placehold.co/600x400?text=Tin+tức" : news.ImageUrl)" class="news-img" alt="@news.Title" onerror="this.src='https://placehold.co/600x400?text=Tin+tức'">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-center mb-3">
+                                    <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill me-3">Tin Tức</span>
+                                    <small class="text-muted"><i class="fa-regular fa-calendar me-2"></i>@news.CreatedAt.ToString("dd/MM/yyyy")</small>
+                                </div>
+                                <h5 class="card-title fw-bold mb-3"><a href="/Blog/Details?slug=@news.Slug" class="text-dark text-decoration-none">@news.Title</a></h5>
+                                <p class="card-text text-muted small">@(news.Summary?.Length > 100 ? news.Summary.Substring(0, 100) + "..." : news.Summary)</p>
+                            </div>
+                            <div class="card-footer bg-white border-0 px-4 pb-4 pt-0">
+                                <a href="/Blog/Details?slug=@news.Slug" class="text-primary fw-semibold text-decoration-none">Đọc tiếp <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12 text-center text-muted">Đang cập nhật tin tức...</div>
+            }
+        </div>
+        <div class="text-center mt-4 d-md-none">
+            <a href="/Blog" class="btn btn-outline-secondary rounded-pill px-4 w-100">Xem tất cả tin tức</a>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+    (function () {
+        const input    = document.getElementById('homeKeywordInput');
+        const dropdown = document.getElementById('homeAutoDropdown');
+        const hintBox  = document.getElementById('homeSpecialtyHint');
+        const hintSpec = document.getElementById('homeHintSpecialty');
+        const form     = document.getElementById('homeSearchForm');
+
+        if (!input) return;
+
+        let timer;
+        let currentSearchUrl = '';
+
+        function formatFee(fee) {
+            return fee ? fee.toLocaleString('vi-VN') + ' VNĐ' : '';
+        }
+
+        function renderDropdown(data) {
+            dropdown.innerHTML = '';
+
+            if (data.specialty) {
+                hintSpec.textContent = data.specialty;
+                hintBox.style.display = 'block';
+            } else {
+                hintBox.style.display = 'none';
+            }
+
+            if (!data.doctors || data.doctors.length === 0) {
+                dropdown.style.display = 'none';
+                return;
+            }
+
+            // Header
+            const header = document.createElement('div');
+            header.className = 'autocomplete-header';
+            header.innerHTML = data.specialty
+                ? `<i class="fa-solid fa-stethoscope me-1"></i>Bác sĩ chuyên khoa <strong>${data.specialty}</strong>`
+                : `<i class="fa-solid fa-magnifying-glass me-1"></i>Kết quả tìm kiếm`;
+            dropdown.appendChild(header);
+
+            data.doctors.forEach(doc => {
+                const item = document.createElement('a');
+                item.href = doc.bookUrl;
+                item.className = 'autocomplete-item';
+
+                const avatarHtml = doc.avatarUrl
+                    ? `<div class="autocomplete-avatar"><img src="${doc.avatarUrl}" alt="${doc.fullName}" onerror="this.parentElement.innerHTML='<i class=\'fa-solid fa-user-doctor\'></i>'"></div>`
+                    : `<div class="autocomplete-avatar"><i class="fa-solid fa-user-doctor"></i></div>`;
+
+                const stars = '★'.repeat(Math.round(doc.averageRating || 0));
+
+                item.innerHTML = `
+                    ${avatarHtml}
+                    <div class="autocomplete-info">
+                        <div class="autocomplete-name">${doc.fullName}</div>
+                        <div class="autocomplete-spec"><i class="fa-solid fa-stethoscope me-1" style="font-size:0.7rem;"></i>${doc.specialization || ''}</div>
+                        <div class="autocomplete-meta">
+                            <span>${doc.yearsOfExperience || 0} năm KN</span>
+                            ${doc.clinicName ? `· <span>${doc.clinicName}</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="text-end flex-shrink-0">
+                        <div class="autocomplete-fee">${formatFee(doc.consultationFee)}</div>
+                        <div style="font-size:0.72rem; color:#f5a623;">${stars}</div>
+                        <div class="mt-1">
+                            <span class="badge bg-primary" style="font-size:0.7rem;">Đặt lịch</span>
+                        </div>
+                    </div>`;
+                dropdown.appendChild(item);
+            });
+
+            // See all link
+            if (data.searchUrl) {
+                currentSearchUrl = data.searchUrl;
+                const seeAll = document.createElement('div');
+                seeAll.className = 'autocomplete-see-all';
+                seeAll.innerHTML = `<i class="fa-solid fa-arrow-right me-1"></i>Xem tất cả kết quả${data.specialty ? ' cho chuyên khoa ' + data.specialty : ''}`;
+                seeAll.addEventListener('click', () => { window.location.href = currentSearchUrl; });
+                dropdown.appendChild(seeAll);
+            }
+
+            dropdown.style.display = 'block';
+        }
+
+        input.addEventListener('input', function () {
+            clearTimeout(timer);
+            const val = this.value.trim();
+            if (val.length < 2) {
+                dropdown.style.display = 'none';
+                hintBox.style.display = 'none';
+                return;
+            }
+            timer = setTimeout(() => {
+                fetch(`/Home/GetDoctorSuggestions?keyword=${encodeURIComponent(val)}`)
+                    .then(r => r.json())
+                    .then(data => renderDropdown(data))
+                    .catch(() => { dropdown.style.display = 'none'; });
+            }, 350);
+        });
+
+        // Hide dropdown when clicking outside
+        document.addEventListener('click', function (e) {
+            if (!input.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.style.display = 'none';
+            }
+        });
+
+        // Allow form submit with Enter normally
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                dropdown.style.display = 'none';
+            }
+        });
+    })();
+    </script>
+}

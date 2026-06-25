@@ -1,0 +1,244 @@
+@model CreateDoctorViewModel
+
+@{
+    ViewData["Title"] = "Thêm Bác Sĩ Mới";
+    Layout = "_Layout";
+
+    var specialties = new[] {
+        "Tim mạch", "Nhi khoa", "Da liễu", "Thần kinh", "Nội tiết",
+        "Tiêu hóa", "Hô hấp", "Cơ xương khớp", "Mắt", "Tai - Mũi - Họng",
+        "Sản phụ khoa", "Tiết niệu", "Ung thư", "Tâm thần", "Răng hàm mặt",
+        "Nội tổng quát", "Ngoại tổng quát", "Chỉnh hình", "Vật lý trị liệu", "Dinh dưỡng"
+    };
+}
+
+@section Styles {
+<style>
+    body { background: #f0f4ff; }
+    .page-header {
+        background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+        padding: 32px 0 60px;
+    }
+    .page-header h1 { color: white; font-weight: 700; font-size: 1.7rem; margin: 0; }
+    .page-header p  { color: rgba(255,255,255,0.65); margin: 5px 0 0; }
+
+    .form-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 4px 30px rgba(0,0,0,0.07);
+        margin-top: -40px;
+        position: relative;
+        z-index: 10;
+        overflow: hidden;
+    }
+    .section-title {
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #0d6efd;
+        margin-bottom: 18px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid #e8f0fe;
+    }
+    .form-label { font-weight: 600; font-size: 0.85rem; color: #444; margin-bottom: 5px; }
+    .form-control, .form-select {
+        border-radius: 12px;
+        border: 1.5px solid #e8eaf0;
+        padding: 10px 14px;
+        font-size: 0.9rem;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 3px rgba(13,110,253,0.1);
+    }
+    .form-check-input:checked { background-color: #0d6efd; border-color: #0d6efd; }
+    .btn-submit {
+        background: linear-gradient(45deg, #0d6efd, #0dcaf0);
+        border: none; color: white;
+        border-radius: 50px; padding: 12px 36px;
+        font-weight: 700; font-size: 1rem;
+        transition: all 0.3s;
+    }
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(13,110,253,0.3);
+        color: white;
+    }
+    .tip-box {
+        background: #f0f8ff;
+        border: 1.5px solid #bde0fe;
+        border-radius: 14px;
+        padding: 16px 18px;
+        font-size: 0.83rem;
+        color: #0369a1;
+    }
+</style>
+}
+
+<section class="page-header">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-2">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item">
+                    <a href="/Admin/Dashboard" style="color:rgba(255,255,255,0.6);">Admin</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="@Url.Action("Index","AdminDoctor")" style="color:rgba(255,255,255,0.6);">Quản lý bác sĩ</a>
+                </li>
+                <li class="breadcrumb-item active" style="color:rgba(255,255,255,0.85);">Thêm mới</li>
+            </ol>
+        </nav>
+        <h1><i class="fa-solid fa-user-plus me-2"></i>Thêm Bác Sĩ Mới</h1>
+        <p>Tạo tài khoản và hồ sơ bác sĩ cho hệ thống đặt lịch khám</p>
+    </div>
+</section>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="form-card p-4 p-lg-5">
+                <form asp-controller="AdminDoctor" asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 small mb-4"></div>
+
+                    <!-- 1. Thông tin tài khoản -->
+                    <div class="section-title">
+                        <i class="fa-solid fa-lock me-2"></i>Thông tin tài khoản đăng nhập
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label">Email <span class="text-danger">*</span></label>
+                            <input asp-for="Email" class="form-control" placeholder="bacsi@example.com" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Password" class="form-label">Mật khẩu <span class="text-danger">*</span></label>
+                            <input asp-for="Password" type="text" class="form-control" placeholder="Tối thiểu 6 ký tự" />
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                            <div class="form-text text-muted small">Bác sĩ có thể đổi mật khẩu sau khi đăng nhập</div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Thông tin cá nhân -->
+                    <div class="section-title">
+                        <i class="fa-solid fa-user me-2"></i>Thông tin cá nhân
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="FullName" class="form-label">Họ và tên <span class="text-danger">*</span></label>
+                            <input asp-for="FullName" class="form-control" placeholder="Ví dụ: Nguyễn Văn A" />
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="PhoneNumber" class="form-label">Số điện thoại</label>
+                            <input asp-for="PhoneNumber" class="form-control" placeholder="0909xxxxxx" />
+                            <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Address" class="form-label">Địa chỉ</label>
+                            <input asp-for="Address" class="form-control" placeholder="Số nhà, đường, quận/huyện, tỉnh/thành" />
+                        </div>
+                    </div>
+
+                    <!-- 3. Hồ sơ chuyên môn -->
+                    <div class="section-title">
+                        <i class="fa-solid fa-stethoscope me-2"></i>Thông tin chuyên môn
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="Specialization" class="form-label">Chuyên khoa <span class="text-danger">*</span></label>
+                            <select asp-for="Specialization" class="form-select">
+                                <option value="">-- Chọn chuyên khoa --</option>
+                                @foreach (var sp in specialties)
+                                {
+                                    <option value="@sp">@sp</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Specialization" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="LicenseNumber" class="form-label">Số giấy phép hành nghề <span class="text-danger">*</span></label>
+                            <input asp-for="LicenseNumber" class="form-control" placeholder="Ví dụ: GPHN-2024-001234" />
+                            <span asp-validation-for="LicenseNumber" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="YearsOfExperience" class="form-label">Số năm kinh nghiệm</label>
+                            <input asp-for="YearsOfExperience" type="number" min="0" max="80" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="ConsultationFee" class="form-label">Phí khám (VNĐ)</label>
+                            <input asp-for="ConsultationFee" type="number" min="0" step="10000" class="form-control" />
+                            <div class="form-text text-muted small">Bệnh nhân thấy số này khi đặt lịch</div>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Education" class="form-label">Học vấn / Bằng cấp</label>
+                            <input asp-for="Education" class="form-control" placeholder="Ví dụ: Tiến sĩ Y khoa - ĐH Y Hà Nội, 2010" />
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Biography" class="form-label">Tiểu sử / Giới thiệu</label>
+                            <textarea asp-for="Biography" class="form-control" rows="4"
+                                      placeholder="Mô tả kinh nghiệm, thành tích, phạm vi khám..."></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="TreatedDiseases" class="form-label">Bệnh lý / Triệu chứng điều trị</label>
+                            <input asp-for="TreatedDiseases" class="form-control" placeholder="Ví dụ: Đau dạ dày, viêm đại tràng, trào ngược thực quản (cách nhau bằng dấu phẩy)" />
+                            <span asp-validation-for="TreatedDiseases" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- 4. Trạng thái -->
+                    <div class="mb-4 p-3 rounded-3" style="background:#f8f9ff; border:1.5px solid #eef0ff;">
+                        <div class="form-check form-switch">
+                            <input asp-for="IsVerified" class="form-check-input" type="checkbox" role="switch" checked />
+                            <label asp-for="IsVerified" class="form-check-label fw-semibold">
+                                Duyệt hồ sơ ngay lập tức
+                            </label>
+                        </div>
+                        <div class="text-muted small mt-1 ms-4 ps-2">
+                            Nếu bật, bác sĩ sẽ xuất hiện trong kết quả tìm kiếm ngay sau khi tạo
+                        </div>
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-submit">
+                            <i class="fa-solid fa-floppy-disk me-2"></i>Tạo Tài Khoản Bác Sĩ
+                        </button>
+                        <a href="@Url.Action("Index","AdminDoctor")" class="btn btn-outline-secondary rounded-pill px-4">
+                            Hủy
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Sidebar Tips -->
+        <div class="col-lg-4">
+            <div style="position:sticky;top:100px;">
+                <div class="tip-box mb-3">
+                    <h6 class="fw-bold mb-2"><i class="fa-solid fa-lightbulb me-2"></i>Lưu ý quan trọng</h6>
+                    <ul class="mb-0 ps-3 small">
+                        <li class="mb-1">Email phải duy nhất trong hệ thống</li>
+                        <li class="mb-1">Mật khẩu mặc định: <strong>Doctor@123</strong></li>
+                        <li class="mb-1">Bác sĩ chỉ xuất hiện khi được <strong>duyệt</strong></li>
+                        <li>Sau khi tạo, vào trang <strong>Sửa</strong> để bổ sung thêm thông tin</li>
+                    </ul>
+                </div>
+                <div class="tip-box" style="background:#f0fff4;border-color:#6ee7b7;color:#065f46;">
+                    <h6 class="fw-bold mb-2"><i class="fa-solid fa-search me-2"></i>Để xuất hiện khi tìm kiếm</h6>
+                    <ul class="mb-0 ps-3 small">
+                        <li class="mb-1">Phải chọn đúng <strong>chuyên khoa</strong></li>
+                        <li class="mb-1">Phải được <strong>duyệt hồ sơ</strong></li>
+                        <li>Bệnh nhân tìm "tiểu đường" → hệ thống tự map sang chuyên khoa "Nội tiết"</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

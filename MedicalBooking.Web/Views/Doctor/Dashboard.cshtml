@@ -1,0 +1,209 @@
+@{
+    ViewData["Title"] = "Bảng Điều Khiển Của Bác Sĩ";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Xin chào, Bác sĩ Trần Văn B! 🩺</h2>
+            <p class="text-muted mb-0">Hôm nay là Thứ Bảy, ngày 23 tháng 05, 2026. Chúc bác sĩ một ngày làm việc hiệu quả.</p>
+        </div>
+        <div>
+            <a href="@Url.Action("Schedule", "Doctor")" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                <i class="bi bi-calendar-plus me-2"></i>Quản lý lịch làm việc
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4 d-flex align-items-center">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-3 me-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                        <i class="bi bi-people fs-3"></i>
+                    </div>
+                    <div>
+                        <p class="text-muted mb-1 fw-medium">Bệnh nhân hôm nay</p>
+                        <h3 class="fw-bold mb-0">12</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4 d-flex align-items-center">
+                    <div class="bg-success bg-opacity-10 text-success rounded-circle p-3 me-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                        <i class="bi bi-check-circle fs-3"></i>
+                    </div>
+                    <div>
+                        <p class="text-muted mb-1 fw-medium">Đã khám</p>
+                        <h3 class="fw-bold mb-0">5</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4 d-flex align-items-center">
+                    <div class="bg-warning bg-opacity-10 text-warning rounded-circle p-3 me-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                        <i class="bi bi-hourglass-split fs-3"></i>
+                    </div>
+                    <div>
+                        <p class="text-muted mb-1 fw-medium">Chờ khám</p>
+                        <h3 class="fw-bold mb-0">7</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4 d-flex align-items-center">
+                    <div class="bg-info bg-opacity-10 text-info rounded-circle p-3 me-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                        <i class="bi bi-cash-coin fs-3"></i>
+                    </div>
+                    <div>
+                        <p class="text-muted mb-1 fw-medium">Doanh thu dự kiến</p>
+                        <h3 class="fw-bold mb-0">3.6M ₫</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Today's Patients -->
+        <div class="col-lg-8 mb-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-white border-0 pt-4 pb-3 px-4 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0">Danh sách bệnh nhân hôm nay</h5>
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-light border dropdown-toggle rounded-pill px-3" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Tất cả trạng thái
+                        </button>
+                        <ul class="dropdown-menu shadow-sm border-0">
+                            <li><a class="dropdown-item" href="#">Tất cả</a></li>
+                            <li><a class="dropdown-item" href="#">Đang chờ</a></li>
+                            <li><a class="dropdown-item" href="#">Hoàn thành</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light text-muted">
+                                <tr>
+                                    <th class="ps-4 border-0">Thời gian</th>
+                                    <th class="border-0">Bệnh nhân</th>
+                                    <th class="border-0">Triệu chứng</th>
+                                    <th class="border-0">Trạng thái</th>
+                                    <th class="pe-4 border-0 text-end">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Completed -->
+                                <tr class="bg-light bg-opacity-50 text-muted">
+                                    <td class="ps-4 fw-medium">08:00 - 08:30</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 36px; height: 36px;">NT</div>
+                                            <span class="fw-semibold">Nguyễn Thị T</span>
+                                        </div>
+                                    </td>
+                                    <td>Kiểm tra huyết áp</td>
+                                    <td><span class="badge bg-success bg-opacity-10 text-success px-2 py-1 rounded">Hoàn thành</span></td>
+                                    <td class="pe-4 text-end">
+                                        <button class="btn btn-sm btn-link text-decoration-none text-muted">Hồ sơ</button>
+                                    </td>
+                                </tr>
+                                <!-- Current / Waiting -->
+                                <tr>
+                                    <td class="ps-4 fw-bold text-primary">09:00 - 09:30</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 36px; height: 36px;">VA</div>
+                                            <span class="fw-bold">Nguyễn Văn A</span>
+                                        </div>
+                                    </td>
+                                    <td>Đau ngực, khó thở</td>
+                                    <td><span class="badge bg-warning bg-opacity-10 text-warning px-2 py-1 rounded">Đang chờ</span></td>
+                                    <td class="pe-4 text-end">
+                                        <a href="/Doctor/Examine?id=1" class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm">Khám ngay</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="ps-4 fw-medium">10:00 - 10:30</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 36px; height: 36px;">LH</div>
+                                            <span class="fw-semibold">Lê Hoàng</span>
+                                        </div>
+                                    </td>
+                                    <td>Tái khám</td>
+                                    <td><span class="badge bg-secondary bg-opacity-10 text-secondary px-2 py-1 rounded">Sắp tới</span></td>
+                                    <td class="pe-4 text-end">
+                                        <button class="btn btn-sm btn-outline-primary rounded-pill px-3">Chi tiết</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-0 py-3 text-center">
+                    <a href="@Url.Action("Appointments", "Doctor")" class="text-decoration-none text-primary fw-medium">Xem tất cả lịch hẹn hôm nay</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Column -->
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-header bg-white border-0 pt-4 pb-2 px-4">
+                    <h5 class="fw-bold mb-0">Tổng quan thu nhập tháng</h5>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Placeholder for Chart -->
+                    <div class="bg-light rounded-3 d-flex align-items-center justify-content-center mb-3" style="height: 180px;">
+                        <div class="text-center text-muted">
+                            <i class="bi bi-bar-chart-line fs-1"></i>
+                            <p class="mb-0 mt-2">Biểu đồ doanh thu</p>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted">Tổng cộng (tháng 5):</span>
+                        <h4 class="fw-bold text-success mb-0">24.500.000 ₫</h4>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card border-0 shadow-sm rounded-4 bg-primary text-white">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="bi bi-bell-fill fs-4 me-2"></i>
+                        <h5 class="fw-bold mb-0">Thông báo</h5>
+                    </div>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-3 border-bottom border-light border-opacity-25 pb-3">
+                            <div class="fw-medium">Cập nhật lịch trực tuần sau</div>
+                            <small class="opacity-75">Ban quản lý đã công bố lịch trực tuần từ 25/05.</small>
+                        </li>
+                        <li>
+                            <div class="fw-medium">Bệnh nhân dời lịch hẹn</div>
+                            <small class="opacity-75">Lê Hoàng (10:00 - 10:30) yêu cầu dời sang chiều.</small>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        transition: transform 0.2s ease;
+    }
+    .card:hover {
+        transform: translateY(-2px);
+    }
+</style>
