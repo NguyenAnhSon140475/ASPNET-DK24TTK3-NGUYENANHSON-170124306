@@ -1,8 +1,0 @@
-2026-05-27 09:27:56.836 +07:00 [INF] Starting Medical Booking application...
-2026-05-27 09:27:59.361 +07:00 [WRN] The foreign key property 'Appointment.TimeSlotId1' was created in shadow state because a conflicting property with the simple name 'TimeSlotId' exists in the entity type, but is either not mapped, is already used for another relationship, or is incompatible with the associated primary key type. See https://aka.ms/efcore-relationships for information on mapping relationships in EF Core.
-2026-05-27 09:28:03.124 +07:00 [INF] Database initialization completed successfully.
-2026-05-27 09:28:03.129 +07:00 [INF] Database seeded successfully.
-2026-05-27 09:28:04.485 +07:00 [INF] Now listening on: http://localhost:5211
-2026-05-27 09:28:04.510 +07:00 [INF] Application started. Press Ctrl+C to shut down.
-2026-05-27 09:28:04.510 +07:00 [INF] Hosting environment: Development
-2026-05-27 09:28:04.510 +07:00 [INF] Content root path: D:\ĐỒ án thuê\website đặt lịch khám bệnh tại nhà\MedicalBooking.Web
